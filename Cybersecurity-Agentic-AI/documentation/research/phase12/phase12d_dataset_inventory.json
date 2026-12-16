@@ -1,0 +1,92 @@
+{
+  "phase": "Phase 12D - CICIDS2017 Temporal Dataset Availability and Alignment Audit",
+  "scanned_paths": [
+    "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\dataset",
+    "C:\\Users\\kolik\\OneDrive\\Documents\\Major"
+  ],
+  "traffic_labelling_csvs_present": false,
+  "pcap_or_pcapng_files_present": false,
+  "discovered_dataset_files": [
+    {
+      "path": "backend/dataset/MachineLearningCVE/Monday-WorkingHours.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 176927918,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Tuesday-WorkingHours.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 135078995,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Wednesday-workingHours.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 225166395,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 52023263,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 83102436,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 58316725,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 76906168,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/MachineLearningCVE/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "category": "MachineLearningCVE",
+      "bytes": 77123859,
+      "columns": 79
+    },
+    {
+      "path": "backend/dataset/prepared/cicids2017_prepared.csv",
+      "category": "prepared",
+      "bytes": 882710244,
+      "columns": 79,
+      "rows": 2520798
+    },
+    {
+      "path": "backend/dataset/prepared/preparation_report.json",
+      "category": "metadata",
+      "bytes": 5206
+    }
+  ],
+  "required_temporal_fields_check": {
+    "Flow ID": {"present": false, "dtype": null},
+    "Source IP": {"present": false, "dtype": null},
+    "Destination IP": {"present": false, "dtype": null},
+    "Source Port": {"present": false, "dtype": null},
+    "Destination Port": {"present": true, "dtype": "int64"},
+    "Protocol": {"present": false, "dtype": null},
+    "Timestamp": {"present": false, "dtype": null},
+    "Total Fwd Packets": {"present": true, "dtype": "int64"},
+    "Total Backward Packets": {"present": true, "dtype": "int64"},
+    "Total Length of Fwd Packets": {"present": true, "dtype": "int64"},
+    "Total Length of Bwd Packets": {"present": true, "dtype": "int64"},
+    "Label": {"present": true, "dtype": "str"}
+  },
+  "alignment_feasibility": {
+    "status": "NOT_APPLICABLE_MISSING_TRAFFIC_LABELLING",
+    "reason": "Neither CICIDS2017 TrafficLabelling CSVs nor PCAP/PCAPNG files exist in the workspace.",
+    "many_to_many_warning": "Even if TrafficLabelling CSVs were acquired, 307,078 duplicate feature rows exist in MachineLearningCVE, preventing unique 1-to-1 alignment by flow features alone. TrafficLabelling CSVs should be used directly after causal temporal feature extraction rather than merged."
+  },
+  "offline_temporal_experiment_feasible_now": false,
+  "live_network_event_temporal_feasible": true
+}

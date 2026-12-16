@@ -1,0 +1,1001 @@
+{
+  "config": {
+    "experiment": "Phase 12B - Controlled BENIGN-Only Isolation Forest Unseen Attack Detection",
+    "timestamp_utc": "2026-12-05T10:04:22.749440+00:00",
+    "excluded_day": "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "training_days": [
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ],
+    "sampling": {
+      "max_rows": 200000,
+      "test_size": 0.2,
+      "random_state": 42
+    },
+    "feature_count": 77,
+    "isolation_forest_params": {
+      "n_estimators": 200,
+      "max_samples": 256,
+      "contamination": "auto",
+      "max_features": 1.0,
+      "bootstrap": false,
+      "n_jobs": 2,
+      "random_state": 42
+    },
+    "score_orientation": "anomaly_score = -decision_function(X); higher = more anomalous",
+    "target_validation_fprs": [
+      0.001,
+      0.005,
+      0.01
+    ],
+    "phase11b_reference_model": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase11b\\cicids2017_xgb_phase11b_no_tuesday_20261205T094734Z.joblib",
+    "output_dir": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase12b",
+    "environment": {
+      "python": "3.14.7",
+      "platform": "Windows-11-10.0.26200-SP0"
+    }
+  },
+  "dataset_and_split": {
+    "seven_day_sampled_rows": 200000,
+    "seven_day_cleaned_rows": 190488,
+    "seven_day_train_all_rows": 152390,
+    "seven_day_val_all_rows": 38098,
+    "if_train_benign_only_rows": 120123,
+    "if_val_benign_only_rows": 30031,
+    "unique_if_train_hashes": 120123,
+    "unique_xgb_train_hashes": 152381
+  },
+  "validation_calibration": {
+    "val_score_summary": {
+      "count": 30031,
+      "mean": -0.13007819261563247,
+      "std": 0.07365229369388493,
+      "min": -0.18576667342443054,
+      "p05": -0.1841087836037122,
+      "p25": -0.17918866834702624,
+      "median": -0.15750208997264004,
+      "p75": -0.11060788920507514,
+      "p95": 0.04444545763100666,
+      "p99": 0.14969882979251578,
+      "p99_5": 0.18134589252759378,
+      "p99_9": 0.21514469815513848,
+      "max": 0.2530627582865197
+    },
+    "thresholds": {
+      "fpr_0.1pct": {
+        "target_val_fpr": 0.001,
+        "quantile": 0.999,
+        "score_threshold_gt": 0.21514469815513748,
+        "actual_val_fpr": 0.0010322666577869534,
+        "val_flagged_count": 31,
+        "val_total": 30031,
+        "ties_at_threshold": 0
+      },
+      "fpr_0.5pct": {
+        "target_val_fpr": 0.005,
+        "quantile": 0.995,
+        "score_threshold_gt": 0.18134589252759378,
+        "actual_val_fpr": 0.005028137591155806,
+        "val_flagged_count": 151,
+        "val_total": 30031,
+        "ties_at_threshold": 0
+      },
+      "fpr_1.0pct": {
+        "target_val_fpr": 0.01,
+        "quantile": 0.99,
+        "score_threshold_gt": 0.14969882979251578,
+        "actual_val_fpr": 0.010022976257866871,
+        "val_flagged_count": 301,
+        "val_total": 30031,
+        "ties_at_threshold": 0
+      }
+    }
+  },
+  "tuesday_filtering": {
+    "raw_rows": 445909,
+    "excluded_if_train": 5154,
+    "excluded_xgb_train": 5164,
+    "excluded_union": 5164,
+    "eligible_rows": 440745,
+    "unique_eligible_rows": 419760,
+    "internal_duplicates_within_eligible": 20985,
+    "per_class": {
+      "BENIGN": {
+        "raw_rows": 432074,
+        "excluded_if_train": 5154,
+        "excluded_xgb_train": 5164,
+        "excluded_union": 5164,
+        "eligible_rows": 426910,
+        "unique_eligible_rows": 410608,
+        "internal_duplicates_within_eligible": 16302
+      },
+      "FTP-Patator": {
+        "raw_rows": 7938,
+        "excluded_if_train": 0,
+        "excluded_xgb_train": 0,
+        "excluded_union": 0,
+        "eligible_rows": 7938,
+        "unique_eligible_rows": 5933,
+        "internal_duplicates_within_eligible": 2005
+      },
+      "SSH-Patator": {
+        "raw_rows": 5897,
+        "excluded_if_train": 0,
+        "excluded_xgb_train": 0,
+        "excluded_union": 0,
+        "eligible_rows": 5897,
+        "unique_eligible_rows": 3219,
+        "internal_duplicates_within_eligible": 2678
+      }
+    }
+  },
+  "tuesday_evaluation_all_eligible": {
+    "roc_auc_if_score": 0.6899664508228447,
+    "pr_auc_if_score": 0.04799280247644494,
+    "score_distributions": {
+      "BENIGN": {
+        "count": 426910,
+        "mean": -0.13146156963004904,
+        "std": 0.07023061670239214,
+        "min": -0.1857936757693821,
+        "p05": -0.18423649177146129,
+        "p25": -0.18027790561101753,
+        "median": -0.15709492720081847,
+        "p75": -0.11395813100465546,
+        "p95": 0.03513758772386258,
+        "p99": 0.1170197542954993,
+        "p99_5": 0.13870912785152978,
+        "p99_9": 0.18735637439811892,
+        "max": 0.2594132373105573
+      },
+      "FTP-Patator": {
+        "count": 7938,
+        "mean": -0.12320880234374021,
+        "std": 0.011644775729964692,
+        "min": -0.16932297957985654,
+        "p05": -0.13656154948607868,
+        "p25": -0.1359207428870411,
+        "median": -0.11755742313542689,
+        "p75": -0.11634675575721448,
+        "p95": -0.11567863862392158,
+        "p99": -0.06554773421678317,
+        "p99_5": -0.06554773421678317,
+        "p99_9": -0.06554773421678317,
+        "max": -0.035326506776033995
+      },
+      "SSH-Patator": {
+        "count": 5897,
+        "mean": -0.11683084383585003,
+        "std": 0.043515532374520174,
+        "min": -0.17185327146697793,
+        "p05": -0.1610985377775182,
+        "p25": -0.16062960023239742,
+        "median": -0.10898685982807849,
+        "p75": -0.07308420610453481,
+        "p95": -0.07204529991107195,
+        "p99": -0.06865793459062816,
+        "p99_5": -0.06190777802168748,
+        "p99_9": -0.04806559748211232,
+        "max": -0.01997607986647526
+      }
+    },
+    "phase11b_xgboost_baseline": {
+      "total_evaluated": 440745,
+      "confusion_matrix_labels": [
+        "BENIGN (0)",
+        "ATTACK (1)"
+      ],
+      "confusion_matrix": [
+        [
+          426603,
+          307
+        ],
+        [
+          13815,
+          20
+        ]
+      ],
+      "tn": 426603,
+      "fp": 307,
+      "fn": 13815,
+      "tp": 20,
+      "benign_fpr": 0.0007191211262326954,
+      "benign_specificity": 0.9992808788737673,
+      "combined_attack_recall": 0.0014456089627755693,
+      "precision": 0.06116207951070336,
+      "recall": 0.0014456089627755693,
+      "f1": 0.002824459822059031,
+      "benign_flagged_for_advisory_review": 307,
+      "attacks_missed": 13815,
+      "per_class": {
+        "BENIGN": {
+          "support": 426910,
+          "predicted_benign": 426603,
+          "flagged_advisory_fp": 307,
+          "fpr": 0.0007191211262326954,
+          "specificity": 0.9992808788737673
+        },
+        "FTP-Patator": {
+          "support": 7938,
+          "detected_attack_tp": 1,
+          "missed_as_benign_fn": 7937,
+          "attack_detection_recall": 0.00012597631645250694
+        },
+        "SSH-Patator": {
+          "support": 5897,
+          "detected_attack_tp": 19,
+          "missed_as_benign_fn": 5878,
+          "attack_detection_recall": 0.0032219772765813125
+        }
+      }
+    },
+    "isolation_forest_by_threshold": {
+      "fpr_0.1pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            426734,
+            176
+          ],
+          [
+            13835,
+            0
+          ]
+        ],
+        "tn": 426734,
+        "fp": 176,
+        "fn": 13835,
+        "tp": 0,
+        "benign_fpr": 0.0004122648801855192,
+        "benign_specificity": 0.9995877351198145,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 176,
+        "attacks_missed": 13835,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 426734,
+            "flagged_advisory_fp": 176,
+            "fpr": 0.0004122648801855192,
+            "specificity": 0.9995877351198145
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 7938,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5897,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0014456089627755693,
+        "additional_benign_fp_vs_xgb": -131
+      },
+      "fpr_0.5pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            426383,
+            527
+          ],
+          [
+            13835,
+            0
+          ]
+        ],
+        "tn": 426383,
+        "fp": 527,
+        "fn": 13835,
+        "tp": 0,
+        "benign_fpr": 0.0012344522264645945,
+        "benign_specificity": 0.9987655477735354,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 527,
+        "attacks_missed": 13835,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 426383,
+            "flagged_advisory_fp": 527,
+            "fpr": 0.0012344522264645945,
+            "specificity": 0.9987655477735354
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 7938,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5897,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0014456089627755693,
+        "additional_benign_fp_vs_xgb": 220
+      },
+      "fpr_1.0pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            425563,
+            1347
+          ],
+          [
+            13835,
+            0
+          ]
+        ],
+        "tn": 425563,
+        "fp": 1347,
+        "fn": 13835,
+        "tp": 0,
+        "benign_fpr": 0.0031552317818744,
+        "benign_specificity": 0.9968447682181256,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 1347,
+        "attacks_missed": 13835,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 425563,
+            "flagged_advisory_fp": 1347,
+            "fpr": 0.0031552317818744,
+            "specificity": 0.9968447682181256
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 7938,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5897,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0014456089627755693,
+        "additional_benign_fp_vs_xgb": 1040
+      }
+    },
+    "hybrid_xgb_or_if_by_threshold": {
+      "fpr_0.1pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            426427,
+            483
+          ],
+          [
+            13815,
+            20
+          ]
+        ],
+        "tn": 426427,
+        "fp": 483,
+        "fn": 13815,
+        "tp": 20,
+        "benign_fpr": 0.0011313860064182146,
+        "benign_specificity": 0.9988686139935817,
+        "combined_attack_recall": 0.0014456089627755693,
+        "precision": 0.039761431411530816,
+        "recall": 0.0014456089627755693,
+        "f1": 0.002789789370902497,
+        "benign_flagged_for_advisory_review": 483,
+        "attacks_missed": 13815,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 426427,
+            "flagged_advisory_fp": 483,
+            "fpr": 0.0011313860064182146,
+            "specificity": 0.9988686139935817
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 7937,
+            "attack_detection_recall": 0.00012597631645250694
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 5878,
+            "attack_detection_recall": 0.0032219772765813125
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 176
+      },
+      "fpr_0.5pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            426076,
+            834
+          ],
+          [
+            13815,
+            20
+          ]
+        ],
+        "tn": 426076,
+        "fp": 834,
+        "fn": 13815,
+        "tp": 20,
+        "benign_fpr": 0.00195357335269729,
+        "benign_specificity": 0.9980464266473027,
+        "combined_attack_recall": 0.0014456089627755693,
+        "precision": 0.0234192037470726,
+        "recall": 0.0014456089627755693,
+        "f1": 0.002723126148818844,
+        "benign_flagged_for_advisory_review": 834,
+        "attacks_missed": 13815,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 426076,
+            "flagged_advisory_fp": 834,
+            "fpr": 0.00195357335269729,
+            "specificity": 0.9980464266473027
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 7937,
+            "attack_detection_recall": 0.00012597631645250694
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 5878,
+            "attack_detection_recall": 0.0032219772765813125
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 527
+      },
+      "fpr_1.0pct": {
+        "total_evaluated": 440745,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            425257,
+            1653
+          ],
+          [
+            13815,
+            20
+          ]
+        ],
+        "tn": 425257,
+        "fp": 1653,
+        "fn": 13815,
+        "tp": 20,
+        "benign_fpr": 0.003872010494015132,
+        "benign_specificity": 0.9961279895059849,
+        "combined_attack_recall": 0.0014456089627755693,
+        "precision": 0.011954572624028692,
+        "recall": 0.0014456089627755693,
+        "f1": 0.0025793139025019345,
+        "benign_flagged_for_advisory_review": 1653,
+        "attacks_missed": 13815,
+        "per_class": {
+          "BENIGN": {
+            "support": 426910,
+            "predicted_benign": 425257,
+            "flagged_advisory_fp": 1653,
+            "fpr": 0.003872010494015132,
+            "specificity": 0.9961279895059849
+          },
+          "FTP-Patator": {
+            "support": 7938,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 7937,
+            "attack_detection_recall": 0.00012597631645250694
+          },
+          "SSH-Patator": {
+            "support": 5897,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 5878,
+            "attack_detection_recall": 0.0032219772765813125
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 1346
+      }
+    }
+  },
+  "tuesday_evaluation_unique_eligible": {
+    "roc_auc_if_score": 0.7457385166154082,
+    "pr_auc_if_score": 0.04105098857395659,
+    "score_distributions": {
+      "BENIGN": {
+        "count": 410608,
+        "mean": -0.13033023335090568,
+        "std": 0.0711517782555253,
+        "min": -0.1857936757693821,
+        "p05": -0.18428624886756992,
+        "p25": -0.18019776487499917,
+        "median": -0.15658093183083527,
+        "p75": -0.11170148120269441,
+        "p95": 0.037731040231915924,
+        "p99": 0.11811980916553935,
+        "p99_5": 0.1399640612888648,
+        "p99_9": 0.18838959100624827,
+        "max": 0.2594132373105573
+      },
+      "FTP-Patator": {
+        "count": 5933,
+        "mean": -0.12283618693438024,
+        "std": 0.009763958828846574,
+        "min": -0.16932297957985654,
+        "p05": -0.13629005201766103,
+        "p25": -0.1359207428870411,
+        "median": -0.11640159604736666,
+        "p75": -0.11614197079722738,
+        "p95": -0.11567863862392158,
+        "p99": -0.11567863862392158,
+        "p99_5": -0.11567863862392158,
+        "p99_9": -0.10411347628422869,
+        "max": -0.035326506776033995
+      },
+      "SSH-Patator": {
+        "count": 3219,
+        "mean": -0.08049296031035744,
+        "std": 0.02368201918413267,
+        "min": -0.17185327146697793,
+        "p05": -0.16062960023239742,
+        "p25": -0.07494676511614401,
+        "median": -0.07382115367666359,
+        "p75": -0.07278079195572557,
+        "p95": -0.07163232650822132,
+        "p99": -0.06262971044189115,
+        "p99_5": -0.05520662455486491,
+        "p99_9": -0.04252610729778483,
+        "max": -0.01997607986647526
+      }
+    },
+    "phase11b_xgboost_baseline": {
+      "total_evaluated": 419760,
+      "confusion_matrix_labels": [
+        "BENIGN (0)",
+        "ATTACK (1)"
+      ],
+      "confusion_matrix": [
+        [
+          410402,
+          206
+        ],
+        [
+          9132,
+          20
+        ]
+      ],
+      "tn": 410402,
+      "fp": 206,
+      "fn": 9132,
+      "tp": 20,
+      "benign_fpr": 0.0005016950473444258,
+      "benign_specificity": 0.9994983049526556,
+      "combined_attack_recall": 0.0021853146853146855,
+      "precision": 0.08849557522123894,
+      "recall": 0.0021853146853146855,
+      "f1": 0.0042653017701002344,
+      "benign_flagged_for_advisory_review": 206,
+      "attacks_missed": 9132,
+      "per_class": {
+        "BENIGN": {
+          "support": 410608,
+          "predicted_benign": 410402,
+          "flagged_advisory_fp": 206,
+          "fpr": 0.0005016950473444258,
+          "specificity": 0.9994983049526556
+        },
+        "FTP-Patator": {
+          "support": 5933,
+          "detected_attack_tp": 1,
+          "missed_as_benign_fn": 5932,
+          "attack_detection_recall": 0.00016854879487611664
+        },
+        "SSH-Patator": {
+          "support": 3219,
+          "detected_attack_tp": 19,
+          "missed_as_benign_fn": 3200,
+          "attack_detection_recall": 0.005902454178316247
+        }
+      }
+    },
+    "isolation_forest_by_threshold": {
+      "fpr_0.1pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            410432,
+            176
+          ],
+          [
+            9152,
+            0
+          ]
+        ],
+        "tn": 410432,
+        "fp": 176,
+        "fn": 9152,
+        "tp": 0,
+        "benign_fpr": 0.0004286326618088298,
+        "benign_specificity": 0.9995713673381912,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 176,
+        "attacks_missed": 9152,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 410432,
+            "flagged_advisory_fp": 176,
+            "fpr": 0.0004286326618088298,
+            "specificity": 0.9995713673381912
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5933,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 3219,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0021853146853146855,
+        "additional_benign_fp_vs_xgb": -30
+      },
+      "fpr_0.5pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            410081,
+            527
+          ],
+          [
+            9152,
+            0
+          ]
+        ],
+        "tn": 410081,
+        "fp": 527,
+        "fn": 9152,
+        "tp": 0,
+        "benign_fpr": 0.001283462572575303,
+        "benign_specificity": 0.9987165374274247,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 527,
+        "attacks_missed": 9152,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 410081,
+            "flagged_advisory_fp": 527,
+            "fpr": 0.001283462572575303,
+            "specificity": 0.9987165374274247
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5933,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 3219,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0021853146853146855,
+        "additional_benign_fp_vs_xgb": 321
+      },
+      "fpr_1.0pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            409261,
+            1347
+          ],
+          [
+            9152,
+            0
+          ]
+        ],
+        "tn": 409261,
+        "fp": 1347,
+        "fn": 9152,
+        "tp": 0,
+        "benign_fpr": 0.00328050111054826,
+        "benign_specificity": 0.9967194988894518,
+        "combined_attack_recall": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "benign_flagged_for_advisory_review": 1347,
+        "attacks_missed": 9152,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 409261,
+            "flagged_advisory_fp": 1347,
+            "fpr": 0.00328050111054826,
+            "specificity": 0.9967194988894518
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 5933,
+            "attack_detection_recall": 0.0
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 0,
+            "missed_as_benign_fn": 3219,
+            "attack_detection_recall": 0.0
+          }
+        },
+        "attacks_detected_missed_by_xgb": 0,
+        "attacks_detected_by_both": 0,
+        "attacks_detected_only_by_xgb": 20,
+        "recall_delta_vs_xgb": -0.0021853146853146855,
+        "additional_benign_fp_vs_xgb": 1141
+      }
+    },
+    "hybrid_xgb_or_if_by_threshold": {
+      "fpr_0.1pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            410226,
+            382
+          ],
+          [
+            9132,
+            20
+          ]
+        ],
+        "tn": 410226,
+        "fp": 382,
+        "fn": 9132,
+        "tp": 20,
+        "benign_fpr": 0.0009303277091532556,
+        "benign_specificity": 0.9990696722908468,
+        "combined_attack_recall": 0.0021853146853146855,
+        "precision": 0.04975124378109453,
+        "recall": 0.0021853146853146855,
+        "f1": 0.004186728072011723,
+        "benign_flagged_for_advisory_review": 382,
+        "attacks_missed": 9132,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 410226,
+            "flagged_advisory_fp": 382,
+            "fpr": 0.0009303277091532556,
+            "specificity": 0.9990696722908468
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 5932,
+            "attack_detection_recall": 0.00016854879487611664
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 3200,
+            "attack_detection_recall": 0.005902454178316247
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 176
+      },
+      "fpr_0.5pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            409875,
+            733
+          ],
+          [
+            9132,
+            20
+          ]
+        ],
+        "tn": 409875,
+        "fp": 733,
+        "fn": 9132,
+        "tp": 20,
+        "benign_fpr": 0.0017851576199197287,
+        "benign_specificity": 0.9982148423800803,
+        "combined_attack_recall": 0.0021853146853146855,
+        "precision": 0.02656042496679947,
+        "recall": 0.0021853146853146855,
+        "f1": 0.004038364462392731,
+        "benign_flagged_for_advisory_review": 733,
+        "attacks_missed": 9132,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 409875,
+            "flagged_advisory_fp": 733,
+            "fpr": 0.0017851576199197287,
+            "specificity": 0.9982148423800803
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 5932,
+            "attack_detection_recall": 0.00016854879487611664
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 3200,
+            "attack_detection_recall": 0.005902454178316247
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 527
+      },
+      "fpr_1.0pct": {
+        "total_evaluated": 419760,
+        "confusion_matrix_labels": [
+          "BENIGN (0)",
+          "ATTACK (1)"
+        ],
+        "confusion_matrix": [
+          [
+            409056,
+            1552
+          ],
+          [
+            9132,
+            20
+          ]
+        ],
+        "tn": 409056,
+        "fp": 1552,
+        "fn": 9132,
+        "tp": 20,
+        "benign_fpr": 0.0037797607450414995,
+        "benign_specificity": 0.9962202392549585,
+        "combined_attack_recall": 0.0021853146853146855,
+        "precision": 0.01272264631043257,
+        "recall": 0.0021853146853146855,
+        "f1": 0.003729951510630362,
+        "benign_flagged_for_advisory_review": 1552,
+        "attacks_missed": 9132,
+        "per_class": {
+          "BENIGN": {
+            "support": 410608,
+            "predicted_benign": 409056,
+            "flagged_advisory_fp": 1552,
+            "fpr": 0.0037797607450414995,
+            "specificity": 0.9962202392549585
+          },
+          "FTP-Patator": {
+            "support": 5933,
+            "detected_attack_tp": 1,
+            "missed_as_benign_fn": 5932,
+            "attack_detection_recall": 0.00016854879487611664
+          },
+          "SSH-Patator": {
+            "support": 3219,
+            "detected_attack_tp": 19,
+            "missed_as_benign_fn": 3200,
+            "attack_detection_recall": 0.005902454178316247
+          }
+        },
+        "recall_delta_vs_xgb": 0.0,
+        "additional_benign_fp_vs_xgb": 1346
+      }
+    }
+  },
+  "runtime_and_resources": {
+    "training_time_sec": 5.3437,
+    "validation_scoring_time_sec": 0.3451,
+    "if_model_load_time_sec": 0.1706,
+    "xgb_model_load_time_sec": 0.2526,
+    "tuesday_if_inference_time_sec": 5.0944,
+    "tuesday_if_mean_latency_ms_per_row": 0.011559,
+    "tuesday_xgb_inference_time_sec": 11.7289,
+    "peak_traced_python_memory_mb": 2637.57,
+    "if_artifact_size_bytes": 1426466,
+    "if_artifact_size_mb": 1.36
+  }
+}

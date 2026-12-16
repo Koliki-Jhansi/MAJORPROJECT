@@ -1,0 +1,46 @@
+﻿
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# Database backups
+*.sql
+*.dump
+*.bak
+
+# Large datasets
+*.csv
+*.parquet
+
+# Model binaries and experiment outputs
+*.joblib
+*.pkl
+trained_models/experiments/
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Allow the verified active project model
+!Cybersecurity-Agentic-AI/backend/trained_models/active_model.joblib

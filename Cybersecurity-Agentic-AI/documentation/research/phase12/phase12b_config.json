@@ -1,0 +1,41 @@
+{
+  "experiment": "Phase 12B - Controlled BENIGN-Only Isolation Forest Unseen Attack Detection",
+  "timestamp_utc": "2026-12-05T10:04:22.749440+00:00",
+  "excluded_day": "Tuesday-WorkingHours.pcap_ISCX.csv",
+  "training_days": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "sampling": {
+    "max_rows": 200000,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "feature_count": 77,
+  "isolation_forest_params": {
+    "n_estimators": 200,
+    "max_samples": 256,
+    "contamination": "auto",
+    "max_features": 1.0,
+    "bootstrap": false,
+    "n_jobs": 2,
+    "random_state": 42
+  },
+  "score_orientation": "anomaly_score = -decision_function(X); higher = more anomalous",
+  "target_validation_fprs": [
+    0.001,
+    0.005,
+    0.01
+  ],
+  "phase11b_reference_model": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase11b\\cicids2017_xgb_phase11b_no_tuesday_20261205T094734Z.joblib",
+  "output_dir": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase12b",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26200-SP0"
+  }
+}

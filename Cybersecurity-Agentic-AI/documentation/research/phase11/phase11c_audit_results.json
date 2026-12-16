@@ -1,0 +1,87 @@
+{
+  "audit_phase": "Phase 11C - Independent Reproducibility and Metric Audit",
+  "audit_timestamp_utc": "2026-12-05T09:56:00Z",
+  "status": "PASS",
+  "discrepancies_found": 0,
+  "inspected_files": [
+    "documentation/research/phase11/phase11b_unseen_attack.py",
+    "documentation/research/phase11/phase11b_config.json",
+    "documentation/research/phase11/phase11b_results.json",
+    "backend/trained_models/experiments/phase11b/latest_evaluation.json",
+    "backend/trained_models/experiments/phase11b/cicids2017_xgb_phase11b_no_tuesday_20261205T094734Z.joblib"
+  ],
+  "training_verification": {
+    "seven_non_tuesday_csvs_used": true,
+    "tuesday_excluded_from_training_and_fitting": true,
+    "num_classes": 13,
+    "ftp_and_ssh_patator_absent_from_label_encoder": true,
+    "imputer_statistics_exact_match": true,
+    "scaler_mean_exact_match": true,
+    "label_encoder_classes_exact_match": true,
+    "raw_rows": {"independent": 200000, "reported": 200000, "diff": 0},
+    "duplicates_removed": {"independent": 9512, "reported": 9512, "diff": 0},
+    "cleaned_rows": {"independent": 190488, "reported": 190488, "diff": 0},
+    "train_rows": {"independent": 152390, "reported": 152390, "diff": 0},
+    "holdout_rows": {"independent": 38098, "reported": 38098, "diff": 0}
+  },
+  "seven_day_holdout_audit": {
+    "accuracy": {"independent": 0.998005, "reported": 0.998005, "diff": 0.0},
+    "weighted_precision": {"independent": 0.997903, "reported": 0.997903, "diff": 0.0},
+    "weighted_recall": {"independent": 0.998005, "reported": 0.998005, "diff": 0.0},
+    "weighted_f1": {"independent": 0.997937, "reported": 0.997937, "diff": 0.0},
+    "macro_f1": {"independent": 0.85217, "reported": 0.85217, "diff": 0.0},
+    "confusion_matrix_13x13_exact_match": true
+  },
+  "five_fold_cv_audit": {
+    "accuracy": {"independent_mean": 0.998514, "reported_mean": 0.998514, "independent_std": 7.9e-05, "reported_std": 7.9e-05},
+    "macro_f1": {"independent_mean": 0.876554, "reported_mean": 0.876554, "independent_std": 0.01393, "reported_std": 0.01393},
+    "weighted_f1": {"independent_mean": 0.998476, "reported_mean": 0.998476, "independent_std": 7.2e-05, "reported_std": 7.2e-05},
+    "precision": {"independent_mean": 0.998507, "reported_mean": 0.998507, "independent_std": 0.000107, "reported_std": 0.000107},
+    "recall": {"independent_mean": 0.998514, "reported_mean": 0.998514, "independent_std": 7.9e-05, "reported_std": 7.9e-05},
+    "false_positive_rate": {"independent_mean": 0.000793, "reported_mean": 0.000793, "independent_std": 0.00013, "reported_std": 0.00013}
+  },
+  "tuesday_filtering_audit": {
+    "raw_rows": {"independent": 445909, "reported": 445909, "diff": 0},
+    "excluded_x_train_matches": {"independent": 5164, "reported": 5164, "diff": 0},
+    "eligible_rows": {"independent": 440745, "reported": 440745, "diff": 0},
+    "unique_eligible_rows": {"independent": 419760, "reported": 419760, "diff": 0},
+    "internal_duplicates_within_eligible": {"independent": 20985, "reported": 20985, "diff": 0}
+  },
+  "tuesday_all_eligible_audit": {
+    "confusion_matrix_tn_fp_fn_tp": {"independent": [[426603, 307], [13815, 20]], "reported": [[426603, 307], [13815, 20]], "exact_match": true},
+    "ftp_patator_recall": {"independent": 0.00012597631645250694, "reported": 0.00012597631645250694, "diff": 0.0},
+    "ssh_patator_recall": {"independent": 0.0032219772765813125, "reported": 0.0032219772765813125, "diff": 0.0},
+    "combined_unseen_attack_recall": {"independent": 0.0014456089627755693, "reported": 0.0014456089627755693, "diff": 0.0},
+    "benign_fpr": {"independent": 0.0007191211262326954, "reported": 0.0007191211262326954, "diff": 0.0},
+    "benign_specificity": {"independent": 0.9992808788737673, "reported": 0.9992808788737673, "diff": 0.0},
+    "binary_precision": {"independent": 0.06116207951070336, "reported": 0.06116207951070336, "diff": 0.0},
+    "binary_recall": {"independent": 0.0014456089627755693, "reported": 0.0014456089627755693, "diff": 0.0},
+    "binary_f1": {"independent": 0.002824459822059031, "reported": 0.002824459822059031, "diff": 0.0}
+  },
+  "tuesday_unique_eligible_audit": {
+    "confusion_matrix_tn_fp_fn_tp": {"independent": [[410402, 206], [9132, 20]], "reported": [[410402, 206], [9132, 20]], "exact_match": true},
+    "ftp_patator_recall": {"independent": 0.00016854879487611664, "reported": 0.00016854879487611664, "diff": 0.0},
+    "ssh_patator_recall": {"independent": 0.005902454178316247, "reported": 0.005902454178316247, "diff": 0.0},
+    "combined_unseen_attack_recall": {"independent": 0.0021853146853146855, "reported": 0.0021853146853146855, "diff": 0.0},
+    "benign_fpr": {"independent": 0.0005016950473444258, "reported": 0.0005016950473444258, "diff": 0.0},
+    "benign_specificity": {"independent": 0.9994983049526556, "reported": 0.9994983049526556, "diff": 0.0},
+    "binary_precision": {"independent": 0.08849557522123894, "reported": 0.08849557522123894, "diff": 0.0},
+    "binary_recall": {"independent": 0.0021853146853146855, "reported": 0.0021853146853146855, "diff": 0.0},
+    "binary_f1": {"independent": 0.0042653017701002344, "reported": 0.0042653017701002344, "diff": 0.0}
+  },
+  "integrity_verification": {
+    "active_model_sha256_unchanged": true,
+    "active_model_sha256": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+    "latest_evaluation_sha256_unchanged": true,
+    "latest_evaluation_sha256": "1C0CC6AC2D7F742FE3D28FB756E5461E3C639E46803C58385A11FEF85F4D1538",
+    "all_8_csv_checksums_unchanged": true,
+    "postgresql_model_training_history_count": 7,
+    "postgresql_scope_note": "Only ModelTrainingHistory was queried and verified in PostgreSQL; other tables were not independently queried."
+  },
+  "reproducibility_limitations": [
+    "Tuesday combines unseen attack families (FTP-Patator, SSH-Patator) with an unseen capture day; day drift and attack novelty cannot be separated.",
+    "Closed-set 13-class supervised XGBoost defaults unfamiliar flows to BENIGN, detecting only 0.1446% (all) / 0.2185% (unique) of unseen Patator flows.",
+    "Exact training-row hash exclusion does not eliminate near-duplicate or session-level similarity across days.",
+    "Raw CSV Web Attack labels retain UTF-8 replacement character U+FFFD when loaded without normalize_cicids_label."
+  ]
+}

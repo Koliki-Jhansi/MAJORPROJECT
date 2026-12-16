@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="712" viewBox="0 0 760 712">
+<rect width="100%" height="100%" fill="#0f172a" rx="8"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Experiment 1: Held-Out Test Support per Class (Log-Scale Awareness)</text>
+<text x="24" y="73" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">BENIGN</text>
+<rect x="240" y="54" width="430.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="678.0" y="73" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">33234 rows</text>
+<text x="24" y="115" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Bot</text>
+<rect x="240" y="96" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="115" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">31 rows</text>
+<text x="24" y="157" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">DDoS</text>
+<rect x="240" y="138" width="26.3" height="28" fill="#38bdf8" rx="4"/>
+<text x="274.3" y="157" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">2031 rows</text>
+<text x="24" y="199" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">DoS GoldenEye</text>
+<rect x="240" y="180" width="2.1" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.1" y="199" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">163 rows</text>
+<text x="24" y="241" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">DoS Hulk</text>
+<rect x="240" y="222" width="35.5" height="28" fill="#38bdf8" rx="4"/>
+<text x="283.5" y="241" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">2742 rows</text>
+<text x="24" y="283" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">DoS Slowhttptest</text>
+<rect x="240" y="264" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="283" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">83 rows</text>
+<text x="24" y="325" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">DoS slowloris</text>
+<rect x="240" y="306" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="325" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">85 rows</text>
+<text x="24" y="367" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">FTP-Patator</text>
+<rect x="240" y="348" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="367" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">94 rows</text>
+<text x="24" y="409" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Heartbleed</text>
+<rect x="240" y="390" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="409" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">2 rows</text>
+<text x="24" y="451" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Infiltration</text>
+<rect x="240" y="432" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="451" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">7 rows</text>
+<text x="24" y="493" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">PortScan</text>
+<rect x="240" y="474" width="18.6" height="28" fill="#38bdf8" rx="4"/>
+<text x="266.6" y="493" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">1439 rows</text>
+<text x="24" y="535" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">SSH-Patator</text>
+<rect x="240" y="516" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="535" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">51 rows</text>
+<text x="24" y="577" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Web Attack - Brute Force</text>
+<rect x="240" y="558" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="577" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">23 rows</text>
+<text x="24" y="619" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Web Attack - Sql Injection</text>
+<rect x="240" y="600" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="619" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">4 rows</text>
+<text x="24" y="661" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Web Attack - XSS</text>
+<rect x="240" y="642" width="2.0" height="28" fill="#38bdf8" rx="4"/>
+<text x="250.0" y="661" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">11 rows</text>
+</svg>

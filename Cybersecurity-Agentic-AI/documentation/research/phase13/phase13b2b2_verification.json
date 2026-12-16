@@ -1,0 +1,43 @@
+{
+  "phase": "Phase 13B-2B.2 - Suricata Feature Coverage and Ingestion Reporting Fixes",
+  "verdict": "PASS",
+  "modified_files": [
+    "backend/ml/predict.py",
+    "backend/services/suricata_service.py",
+    "backend/api/events.py",
+    "backend/tests/test_suricata_hardening.py"
+  ],
+  "fixes_verified": {
+    "ml_feature_coverage_metadata": true,
+    "low_feature_coverage_warning_for_6_of_77": true,
+    "ndjson_original_line_numbers_preserved": true,
+    "json_array_per_item_size_limit_enforced": true,
+    "raw_payload_not_exposed_in_errors": true
+  },
+  "example_6_of_77_metadata": {
+    "total_feature_count": 77,
+    "populated_feature_count": 6,
+    "imputed_feature_count": 71,
+    "feature_coverage_percentage": 7.79,
+    "incomplete_feature_coverage": true,
+    "low_feature_coverage": true,
+    "feature_coverage_warning": "Low feature coverage (6/77, 7.79%): 71 missing features were median-imputed; prediction is not equivalent to full-feature CICIDS2017 inference."
+  },
+  "example_77_of_77_metadata": {
+    "total_feature_count": 77,
+    "populated_feature_count": 77,
+    "imputed_feature_count": 0,
+    "feature_coverage_percentage": 100.0,
+    "incomplete_feature_coverage": false,
+    "low_feature_coverage": false,
+    "feature_coverage_warning": null
+  },
+  "pytest_suite": {
+    "command": "pytest -v",
+    "total": 59,
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 105.72
+  }
+}

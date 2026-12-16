@@ -1,0 +1,94 @@
+{
+  "ml_leakage_audit": {
+    "total_test_rows": 40000,
+    "overlapping_test_rows": 38,
+    "identical_label_matches": 36,
+    "conflicting_label_matches": 2,
+    "raw_77_feature_duplicate_rows_in_200k_sample": 6,
+    "overlap_examples": [
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "PortScan"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "BENIGN",
+        "train_labels": [
+          "BENIGN"
+        ]
+      },
+      {
+        "test_label": "DoS Hulk",
+        "train_labels": [
+          "BENIGN"
+        ]
+      }
+    ],
+    "deduplicated_eval": {
+      "test_rows": 39962,
+      "accuracy": 0.998449,
+      "f1_weighted": 0.998409,
+      "f1_macro": 0.897022,
+      "precision_macro": 0.913247,
+      "recall_macro": 0.883929,
+      "false_positive_rate": 0.000723
+    }
+  },
+  "workflow_timing_audit": {
+    "sample_count": 20,
+    "warm_start": true,
+    "cold_start_first_event_ms": 252.09,
+    "overall": {
+      "mean_ms": 43.88,
+      "median_ms": 31.41,
+      "p95_ms": 55.82,
+      "min_ms": 27.49,
+      "max_ms": 252.09
+    },
+    "benign_median_ms": 29.65,
+    "malicious_median_ms": 33.58
+  }
+}

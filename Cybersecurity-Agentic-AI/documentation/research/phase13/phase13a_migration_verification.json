@@ -1,0 +1,53 @@
+{
+  "phase": "Phase 13A - Controlled NetworkEvent Database Schema Migration",
+  "migration_id": "001_add_network_event_telemetry_columns",
+  "status": "APPLIED_AND_VERIFIED",
+  "database": {
+    "name": "cybersecurity_agentic_ai",
+    "server_version": "PostgreSQL 19.0 on x86_64-windows",
+    "service_status": "Running (postgresql-x64-19)"
+  },
+  "backup": {
+    "path": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\phase13a_backup.sql",
+    "bytes": 1243838,
+    "sha256": "C9038FF63363505DFF4D717650553FE03FE58DE63E250CC0745C86BA19C713BE",
+    "verified_non_empty": true
+  },
+  "row_counts": {
+    "before_migration": 503,
+    "after_migration": 503,
+    "ingested_at_populated": 503,
+    "timestamp_is_explicit_false": 503,
+    "timestamp_is_explicit_true": 0,
+    "sensor_id_null": 503,
+    "capture_session_id_null": 503,
+    "ground_truth_label_null": 503,
+    "label_provenance_null": 503
+  },
+  "added_columns": [
+    "ingested_at",
+    "timestamp_is_explicit",
+    "sensor_id",
+    "capture_session_id",
+    "ground_truth_label",
+    "label_provenance"
+  ],
+  "created_indexes": [
+    "ix_network_events_capture_session_ts",
+    "ix_network_events_src_ip_ts",
+    "ix_network_events_dst_ip_port_ts"
+  ],
+  "idempotency_second_run": {
+    "already_applied": true,
+    "added_columns": [],
+    "created_indexes": [],
+    "backfilled_ingested_at": false,
+    "verified": true
+  },
+  "tests": {
+    "command": "pytest tests/test_network_event_migration.py tests/test_batch_processing.py tests/test_phase2_backend.py -v",
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0
+  }
+}

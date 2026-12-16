@@ -1,0 +1,99 @@
+{
+  "phase": "Phase 12A - Hybrid Anomaly Detection Feasibility Audit",
+  "environment": {
+    "scikit_learn": "1.9.0",
+    "xgboost": "3.4.1",
+    "torch_installed": false,
+    "tensorflow_installed": false,
+    "feature_count": 77,
+    "baseline_phase11b_unseen_attack_recall_all": 0.001446,
+    "baseline_phase11b_unseen_attack_recall_unique": 0.002185,
+    "baseline_phase11b_benign_fpr_all": 0.000719
+  },
+  "recommended_primary_candidate": "isolation_forest",
+  "candidates": [
+    {
+      "id": "isolation_forest",
+      "name": "Isolation Forest",
+      "available_in_venv": true,
+      "training_data_requirements": "Unsupervised or semi-supervised (BENIGN-only). Scales smoothly to all ~120,123 BENIGN training rows from the 7 non-Tuesday CSVs.",
+      "benign_only_training_possible": true,
+      "scaling_and_preprocessing": "Requires SimpleImputer(strategy='median') fit on training split; tree splits are scale-invariant, though sharing StandardScaler() with XGBoost is harmless and keeps pipeline uniform.",
+      "computational_cost": "Low: O(n_estimators * max_samples * log(max_samples)) training (~1-5s); fast O(N * n_estimators * log(max_samples)) inference on ~440k Tuesday rows.",
+      "threshold_selection_requirements": "Calibrate decision_function / anomaly score threshold strictly on a held-out 7-day BENIGN validation split (e.g., target validation FPR quantiles: 1.0%, 0.5%, 0.1%).",
+      "suitability_for_77_cicids_features": "High: handles mixed-scale tabular flow features, skewed distributions, and correlated counters without distance-metric collapse.",
+      "risk_of_false_positives": "Moderate: sensitive to benign traffic drift across capture days; tuning contamination/quantile on 7-day validation controls expected FPR.",
+      "strengths": [
+        "Linear-time training and fast batch/single-event inference",
+        "Native scikit-learn support (zero new dependencies)",
+        "Supports BENIGN-only training without attack labels"
+      ],
+      "weaknesses": [
+        "Global axis-aligned splits can miss subtle local density anomalies",
+        "Unlikely to separate attacks whose 77 flow statistics sit inside dense benign regions"
+      ],
+      "complements_xgboost": "Runs in parallel on imputed/scaled 77 features to flag out-of-distribution flows when XGBoost predicts BENIGN."
+    },
+    {
+      "id": "one_class_svm",
+      "name": "One-Class SVM (RBF / SGD Approximation)",
+      "available_in_venv": true,
+      "training_data_requirements": "BENIGN-only training; exact RBF OneClassSVM is infeasible on 120k rows without heavy subsampling (e.g., 10k-20k) or SGDOneClassSVM + Nystroem approximation.",
+      "benign_only_training_possible": true,
+      "scaling_and_preprocessing": "Strictly requires SimpleImputer + StandardScaler (or RobustScaler) fitted on training BENIGN rows.",
+      "computational_cost": "High for exact RBF: O(N^2 to N^3) training and O(N * n_sv) inference; SGDOneClassSVM + Nystroem reduces to O(N * D_approx).",
+      "threshold_selection_requirements": "nu parameter + validation score quantile on 7-day BENIGN validation split.",
+      "suitability_for_77_cicids_features": "Moderate-to-Low: RBF distances in 77D suffer from curse of dimensionality and heavy-tailed CICIDS2017 byte/rate features.",
+      "risk_of_false_positives": "High without careful scaling/clipping of extreme packet-rate outliers.",
+      "strengths": [
+        "Well-defined boundary around scaled normal manifold",
+        "Native scikit-learn support"
+      ],
+      "weaknesses": [
+        "Quadratic/cubic scaling on 120k+ rows for exact kernel",
+        "High sensitivity to feature scaling and heavy-tailed outliers in 77D"
+      ],
+      "complements_xgboost": "Could provide margin distance as anomaly score, but less practical than Isolation Forest at 120k-440k scale."
+    },
+    {
+      "id": "local_outlier_factor",
+      "name": "Local Outlier Factor (novelty=True)",
+      "available_in_venv": true,
+      "training_data_requirements": "BENIGN-only training with novelty=True; requires storing training reference index in memory for k-NN queries.",
+      "benign_only_training_possible": true,
+      "scaling_and_preprocessing": "Strictly requires SimpleImputer + StandardScaler fitted on training BENIGN rows.",
+      "computational_cost": "Very High at inference: k-NN search over 120k x 77 reference points for 440k Tuesday rows is O(N_test * N_train * d) without subsampling (~minutes to tens of minutes).",
+      "threshold_selection_requirements": "negative_outlier_factor_ quantile calibrated on 7-day BENIGN validation split.",
+      "suitability_for_77_cicids_features": "Low-to-Moderate: 77D Euclidean k-NN suffers from distance concentration and high memory/latency footprint for real-time SOC inference.",
+      "risk_of_false_positives": "Moderate-to-High on sparse benign subpopulations across capture days.",
+      "strengths": [
+        "Captures local density variations that global models miss"
+      ],
+      "weaknesses": [
+        "Prohibitive inference latency and memory footprint on 120k reference rows x 440k test rows",
+        "Distance concentration in 77 dimensions"
+      ],
+      "complements_xgboost": "Only viable on a heavily subsampled reference set (e.g., 10k-20k prototypes), making it inferior to Isolation Forest for production SOC latency."
+    },
+    {
+      "id": "autoencoder",
+      "name": "Neural Autoencoder (Reconstruction Error)",
+      "available_in_venv": false,
+      "training_data_requirements": "BENIGN-only training (~120k rows); requires PyTorch or TensorFlow (neither is installed in backend/venv), or approximate sklearn MLPRegressor.",
+      "benign_only_training_possible": true,
+      "scaling_and_preprocessing": "Strictly requires SimpleImputer + StandardScaler/MinMaxScaler + outlier clipping.",
+      "computational_cost": "High training cost on CPU (no GPU/PyTorch installed); fast forward-pass inference once trained.",
+      "threshold_selection_requirements": "Reconstruction MSE quantile calibrated on 7-day BENIGN validation split.",
+      "suitability_for_77_cicids_features": "Moderate: can learn nonlinear feature correlations, but adds deep-learning framework dependency and tuning complexity not justified before testing Isolation Forest.",
+      "risk_of_false_positives": "Moderate-to-High when capture-day benign shifts trigger higher reconstruction error.",
+      "strengths": [
+        "Captures nonlinear cross-feature relationships in 77D"
+      ],
+      "weaknesses": [
+        "Requires installing PyTorch/TensorFlow (not present in backend/venv)",
+        "Higher hyperparameter sensitivity (architecture, learning rate, epochs, regularization)"
+      ],
+      "complements_xgboost": "Not justified for Phase 12B baseline; revisit only if tabular scikit-learn anomaly detectors prove insufficient and deep-learning dependencies are approved."
+    }
+  ]
+}

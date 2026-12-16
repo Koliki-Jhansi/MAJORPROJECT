@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="292" viewBox="0 0 840 292">
+<rect width="100%" height="100%" fill="#0f172a" rx="8"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Phase 5.3: Leave-One-Capture-Day-Out Benign FPR &amp; Unseen Attack Recall</text>
+<text x="24" y="73" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Hold out Monday</text>
+<rect x="210" y="54" width="2.0" height="28" fill="#f59e0b" rx="4"/>
+<text x="220.0" y="73" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">BENIGN-only day (N/A) | FPR=0.00034</text>
+<text x="24" y="115" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Hold out Tuesday</text>
+<rect x="210" y="96" width="2.0" height="28" fill="#f59e0b" rx="4"/>
+<text x="220.0" y="115" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">0.13% binary attack recall | FPR=0.00148</text>
+<text x="24" y="157" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Hold out Wednesday</text>
+<rect x="210" y="138" width="3.1" height="28" fill="#f59e0b" rx="4"/>
+<text x="221.1" y="157" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">0.73% binary attack recall | FPR=0.00012</text>
+<text x="24" y="199" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Hold out Thursday</text>
+<rect x="210" y="180" width="2.0" height="28" fill="#f59e0b" rx="4"/>
+<text x="220.0" y="199" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">0.36% binary attack recall | FPR=0.13355</text>
+<text x="24" y="241" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Hold out Friday</text>
+<rect x="210" y="222" width="118.3" height="28" fill="#f59e0b" rx="4"/>
+<text x="336.3" y="241" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">28.17% binary attack recall | FPR=0.00017</text>
+</svg>

@@ -1,0 +1,743 @@
+{
+  "environment": {
+    "python_version": "3.14.7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_cores": 8,
+    "random_seed": 42
+  },
+  "experiment_1_ml_detection": {
+    "model_path": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\active_model.joblib",
+    "model_sha256": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+    "model_name": null,
+    "feature_count": 77,
+    "class_count": 15,
+    "class_labels": [
+      "BENIGN",
+      "Bot",
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS slowloris",
+      "FTP-Patator",
+      "Heartbleed",
+      "Infiltration",
+      "PortScan",
+      "SSH-Patator",
+      "Web Attack - Brute Force",
+      "Web Attack - Sql Injection",
+      "Web Attack - XSS"
+    ],
+    "train_rows": 160000,
+    "test_rows": 40000,
+    "exact_feature_row_overlap_train_test": 38,
+    "exact_feature_overlap_pct": 0.095,
+    "inference_time_total_ms": 870.0,
+    "inference_ms_per_flow": 0.02175,
+    "metrics": {
+      "accuracy": 0.9984,
+      "precision_weighted": 0.998346,
+      "recall_weighted": 0.9984,
+      "f1_weighted": 0.998361,
+      "precision_macro": 0.9132,
+      "recall_macro": 0.883903,
+      "f1_macro": 0.896985,
+      "false_positive_rate": 0.000752,
+      "benign_total": 33234,
+      "benign_false_positives": 25
+    },
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9993,
+        "recall": 0.9992,
+        "f1": 0.9993,
+        "support": 33234
+      },
+      "Bot": {
+        "precision": 0.92,
+        "recall": 0.7419,
+        "f1": 0.8214,
+        "support": 31
+      },
+      "DDoS": {
+        "precision": 1.0,
+        "recall": 0.998,
+        "f1": 0.999,
+        "support": 2031
+      },
+      "DoS GoldenEye": {
+        "precision": 0.9939,
+        "recall": 0.9939,
+        "f1": 0.9939,
+        "support": 163
+      },
+      "DoS Hulk": {
+        "precision": 0.9982,
+        "recall": 0.9985,
+        "f1": 0.9984,
+        "support": 2742
+      },
+      "DoS Slowhttptest": {
+        "precision": 1.0,
+        "recall": 0.9639,
+        "f1": 0.9816,
+        "support": 83
+      },
+      "DoS slowloris": {
+        "precision": 0.9882,
+        "recall": 0.9882,
+        "f1": 0.9882,
+        "support": 85
+      },
+      "FTP-Patator": {
+        "precision": 0.9895,
+        "recall": 1.0,
+        "f1": 0.9947,
+        "support": 94
+      },
+      "Heartbleed": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "Infiltration": {
+        "precision": 1.0,
+        "recall": 0.8571,
+        "f1": 0.9231,
+        "support": 7
+      },
+      "PortScan": {
+        "precision": 0.9883,
+        "recall": 0.9993,
+        "f1": 0.9938,
+        "support": 1439
+      },
+      "SSH-Patator": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 51
+      },
+      "Web Attack - Brute Force": {
+        "precision": 0.6957,
+        "recall": 0.6957,
+        "f1": 0.6957,
+        "support": 23
+      },
+      "Web Attack - Sql Injection": {
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "support": 4
+      },
+      "Web Attack - XSS": {
+        "precision": 0.375,
+        "recall": 0.2727,
+        "f1": 0.3158,
+        "support": 11
+      }
+    },
+    "confusion_matrix": [
+      [
+        33209,
+        2,
+        0,
+        1,
+        4,
+        0,
+        0,
+        1,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        2027,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        162,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        2738,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        80,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        84,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        94,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1438,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        51,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
+        1,
+        5
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        3
+      ]
+    ]
+  },
+  "experiment_2_investigation_quality": {
+    "total_cases": 12,
+    "separated_5_section_completeness_pct": 100.0,
+    "mitre_marked_unconfirmed_pct": 100.0,
+    "low_coverage_unsupported_inference_cases": 4,
+    "unmapped_mitre_cases": 1,
+    "cases": [
+      {
+        "case": "ddos_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 2,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Impact"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "portscan_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Discovery"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "bruteforce_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Credential Access"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "webattack_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Initial Access"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "botnet_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Command and Control"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "infiltration_full_db",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Lateral Movement",
+          "Exfiltration"
+        ],
+        "unavailable_items_count": 3
+      },
+      {
+        "case": "suricata_low_cov",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 2,
+        "low_feature_coverage": true,
+        "mitre_tactics": [
+          "Impact"
+        ],
+        "unavailable_items_count": 4
+      },
+      {
+        "case": "wazuh_low_cov",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": true,
+        "mitre_tactics": [
+          "Credential Access"
+        ],
+        "unavailable_items_count": 4
+      },
+      {
+        "case": "no_db_session",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": false,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Impact"
+        ],
+        "unavailable_items_count": 4
+      },
+      {
+        "case": "unmapped_category",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": true,
+        "mitre_tactics": [
+          "Unmapped"
+        ],
+        "unavailable_items_count": 4
+      },
+      {
+        "case": "missing_ip_features",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": true,
+        "mitre_tactics": [
+          "Impact"
+        ],
+        "unavailable_items_count": 4
+      },
+      {
+        "case": "invalid_confidence",
+        "has_all_5_sections": true,
+        "is_confirmed_behavior": false,
+        "db_queried": true,
+        "historical_events": 1,
+        "low_feature_coverage": false,
+        "mitre_tactics": [
+          "Impact"
+        ],
+        "unavailable_items_count": 3
+      }
+    ]
+  },
+  "experiment_3_risk_assessment": {
+    "total_scenarios": 10,
+    "previous_formula_exceptions": 2,
+    "refined_agent_exceptions": 0,
+    "isolated_mitre_consistency_equal": true,
+    "previous_mitre_inflation_delta": 10.0,
+    "comparisons": [
+      {
+        "scenario": "benign_traffic",
+        "previous_status": "ok",
+        "previous_score": 0.0,
+        "previous_level": "Low",
+        "previous_mitre_pts": 0.0,
+        "refined_status": "ok",
+        "refined_score": 0.0,
+        "refined_level": "Low",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "isolated_ddos_with_2_mitre",
+        "previous_status": "ok",
+        "previous_score": 84.0,
+        "previous_level": "High",
+        "previous_mitre_pts": 10.0,
+        "refined_status": "ok",
+        "refined_score": 75.5,
+        "refined_level": "High",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "isolated_ddos_no_mitre",
+        "previous_status": "ok",
+        "previous_score": 74.0,
+        "previous_level": "High",
+        "previous_mitre_pts": 0.0,
+        "refined_status": "ok",
+        "refined_score": 75.5,
+        "refined_level": "High",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "isolated_portscan_medium_border",
+        "previous_status": "ok",
+        "previous_score": 44.0,
+        "previous_level": "Medium",
+        "previous_mitre_pts": 5.0,
+        "refined_status": "ok",
+        "refined_score": 38.25,
+        "refined_level": "Low",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "repeated_ddos_5_events_3_malicious",
+        "previous_status": "ok",
+        "previous_score": 96.0,
+        "previous_level": "Critical",
+        "previous_mitre_pts": 10.0,
+        "refined_status": "ok",
+        "refined_score": 95.5,
+        "refined_level": "Critical",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 20.0
+      },
+      {
+        "scenario": "bruteforce_high_confidence",
+        "previous_status": "ok",
+        "previous_score": 74.0,
+        "previous_level": "High",
+        "previous_mitre_pts": 5.0,
+        "refined_status": "ok",
+        "refined_score": 73.75,
+        "refined_level": "High",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 6.0
+      },
+      {
+        "scenario": "missing_confidence_none",
+        "previous_status": "exception:TypeError",
+        "previous_score": null,
+        "previous_level": null,
+        "previous_mitre_pts": null,
+        "refined_status": "ok",
+        "refined_score": 28.0,
+        "refined_level": "Low",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "nan_confidence",
+        "previous_status": "ok",
+        "previous_score": 100.0,
+        "previous_level": "Critical",
+        "previous_mitre_pts": 0.0,
+        "refined_status": "ok",
+        "refined_score": 28.0,
+        "refined_level": "Low",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "out_of_range_confidence_1.8",
+        "previous_status": "ok",
+        "previous_score": 93.0,
+        "previous_level": "Critical",
+        "previous_mitre_pts": 0.0,
+        "refined_status": "ok",
+        "refined_score": 63.0,
+        "refined_level": "Medium",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      },
+      {
+        "scenario": "invalid_repeated_count_str",
+        "previous_status": "exception:ValueError",
+        "previous_score": null,
+        "previous_level": null,
+        "previous_mitre_pts": null,
+        "refined_status": "ok",
+        "refined_score": 66.0,
+        "refined_level": "High",
+        "refined_mitre_pts": 0.0,
+        "refined_history_pts": 0.0
+      }
+    ]
+  },
+  "experiment_4_response_safety": {
+    "total_checks": 12,
+    "passed_checks": 12,
+    "checks": {
+      "unauth_simulate_401": true,
+      "analyst_preapprove_403": true,
+      "analyst_approve_403": true,
+      "analyst_reject_403": true,
+      "analyst_queue_pending_201": true,
+      "admin_approve_simulated_response": true,
+      "is_actual_containment_false": true,
+      "os_firewall_untouched_true": true,
+      "protected_ip_blocked_127.0.0.1": true,
+      "protected_ip_blocked_::1": true,
+      "protected_ip_blocked_0.0.0.0": true,
+      "disallowed_action_blocked": true
+    }
+  },
+  "experiment_5_end_to_end_workflow": {
+    "total_scenarios": 20,
+    "benign_scenarios": 10,
+    "malicious_scenarios": 10,
+    "completed_count": 20,
+    "error_count": 0,
+    "completion_rate_pct": 100.0,
+    "benign_2_agent_no_incident_count": 10,
+    "malicious_6_agent_incident_count": 10,
+    "latency_ms": {
+      "benign_mean_ms": 37.61,
+      "malicious_mean_ms": 32.21,
+      "overall_mean_ms": 34.91,
+      "overall_p95_ms": 42.36
+    }
+  },
+  "experiment_6_ablation_study": {
+    "baseline_full": {
+      "historical_events_found": 4,
+      "risk_score": 85.25,
+      "risk_level": "Critical",
+      "high_impact_approval_status": "pending",
+      "high_impact_execution_status": "pending",
+      "protected_ip_127_0_0_1_allowed": false
+    },
+    "ablation_a_no_db_history": {
+      "historical_events_found": 1,
+      "risk_score": 73.25,
+      "risk_level": "High",
+      "risk_score_drop": 12.0,
+      "finding": "Disabling DB history drops repeat-attacker awareness and lowers risk score."
+    },
+    "ablation_b_policy_guardrails_impact": {
+      "with_guardrail_127_0_0_1_allowed": false,
+      "without_guardrail_risk": "Loopback/infrastructure IP 127.0.0.1 would be queued/blocked, risking host self-DoS."
+    },
+    "ablation_c_no_human_approval_gate": {
+      "with_gate_approval_status": "pending",
+      "without_gate_approval_status": "approved",
+      "without_gate_execution_status": "simulated",
+      "finding": "Removing the human approval gate auto-executes high-impact actions without analyst authorization."
+    }
+  }
+}

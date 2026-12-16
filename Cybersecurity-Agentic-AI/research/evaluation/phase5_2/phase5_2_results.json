@@ -1,0 +1,1705 @@
+{
+  "environment": {
+    "python": "3.14.7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "random_seed": 42
+  },
+  "provenance": {
+    "files_count": 8,
+    "files": [
+      {
+        "filename": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "sha256": "6FF1580F5F81C0AE28A26F7631721018577F5F7C5E0FEAC28B795FCFE7B411EE",
+        "total_rows": 225745,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "DDoS": 128027,
+          "BENIGN": 97718
+        }
+      },
+      {
+        "filename": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "sha256": "CA1824C51BFBB7B3C72290A11BE04366BA8815878C6A1CC5C44CB1CEE269E99B",
+        "total_rows": 286467,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 127537,
+          "PortScan": 158930
+        }
+      },
+      {
+        "filename": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "sha256": "53A41C24D570EA83B7AC55B2E94DF94E7A8216AEB80A2AF0246B6BC8BB543000",
+        "total_rows": 191033,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 189067,
+          "Bot": 1966
+        }
+      },
+      {
+        "filename": "Monday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "852C4BEB34EDA186F32561FA79DF7A0747E92E1A6535B01270820DD9FFE17F34",
+        "total_rows": 529918,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 529918
+        }
+      },
+      {
+        "filename": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "sha256": "6BCDA3857C2504676034E3EA57762D38393CC734CB377A726BD5CB153961B1B5",
+        "total_rows": 288602,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 288566,
+          "Infiltration": 36
+        }
+      },
+      {
+        "filename": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "sha256": "D67066211FB1689C78406F1506F4C44704ECB92088353D5C96D96D6474EB819D",
+        "total_rows": 170366,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 168186,
+          "Web Attack \ufffd Brute Force": 1507,
+          "Web Attack \ufffd XSS": 652,
+          "Web Attack \ufffd Sql Injection": 21
+        }
+      },
+      {
+        "filename": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "sha256": "52B8692AE8C7D2ED04671FE2B98335693C0A92C7AB157D8C8B534D6523080851",
+        "total_rows": 445909,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 432074,
+          "FTP-Patator": 7938,
+          "SSH-Patator": 5897
+        }
+      },
+      {
+        "filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "sha256": "893C27DC968BF7A8ADEF1689F90BE55CA4A4DC3088FB63D6FF247AC56856DF2A",
+        "total_rows": 692703,
+        "column_count": 79,
+        "has_timestamp_column": false,
+        "has_session_or_ip_column": false,
+        "class_counts": {
+          "BENIGN": 440031,
+          "DoS Hulk": 231073,
+          "DoS slowloris": 5796,
+          "DoS Slowhttptest": 5499,
+          "DoS GoldenEye": 10293,
+          "Heartbleed": 11
+        }
+      }
+    ]
+  },
+  "evaluation": {
+    "model_sha256": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+    "prepared_dataset_sha256": "A13EE137AE4EEFCF2FDBC7376BE63CDDD7F0A97F901886DCF8BF22E410A141D9",
+    "feature_count": 77,
+    "feature_columns": [
+      "Destination Port",
+      "Flow Duration",
+      "Total Fwd Packets",
+      "Total Backward Packets",
+      "Total Length of Fwd Packets",
+      "Total Length of Bwd Packets",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Mean",
+      "Fwd Packet Length Std",
+      "Bwd Packet Length Max",
+      "Bwd Packet Length Min",
+      "Bwd Packet Length Mean",
+      "Bwd Packet Length Std",
+      "Flow Bytes/s",
+      "Flow Packets/s",
+      "Flow IAT Mean",
+      "Flow IAT Std",
+      "Flow IAT Max",
+      "Flow IAT Min",
+      "Fwd IAT Total",
+      "Fwd IAT Mean",
+      "Fwd IAT Std",
+      "Fwd IAT Max",
+      "Fwd IAT Min",
+      "Bwd IAT Total",
+      "Bwd IAT Mean",
+      "Bwd IAT Std",
+      "Bwd IAT Max",
+      "Bwd IAT Min",
+      "Fwd PSH Flags",
+      "Bwd PSH Flags",
+      "Fwd URG Flags",
+      "Bwd URG Flags",
+      "Fwd Header Length",
+      "Bwd Header Length",
+      "Fwd Packets/s",
+      "Bwd Packets/s",
+      "Min Packet Length",
+      "Max Packet Length",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance",
+      "FIN Flag Count",
+      "SYN Flag Count",
+      "RST Flag Count",
+      "PSH Flag Count",
+      "ACK Flag Count",
+      "URG Flag Count",
+      "CWE Flag Count",
+      "ECE Flag Count",
+      "Down/Up Ratio",
+      "Average Packet Size",
+      "Avg Fwd Segment Size",
+      "Avg Bwd Segment Size",
+      "Fwd Avg Bytes/Bulk",
+      "Fwd Avg Packets/Bulk",
+      "Fwd Avg Bulk Rate",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate",
+      "Subflow Fwd Packets",
+      "Subflow Fwd Bytes",
+      "Subflow Bwd Packets",
+      "Subflow Bwd Bytes",
+      "Init_Win_bytes_forward",
+      "Init_Win_bytes_backward",
+      "act_data_pkt_fwd",
+      "min_seg_size_forward",
+      "Active Mean",
+      "Active Std",
+      "Active Max",
+      "Active Min",
+      "Idle Mean",
+      "Idle Std",
+      "Idle Max",
+      "Idle Min"
+    ],
+    "train_hash_count": 159906,
+    "per_day_evaluations": [
+      {
+        "filename": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "total_valid_rows": 225745,
+        "excluded_train_matching_rows": 14494,
+        "evaluated_rows": 211251,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 4265.89,
+        "accuracy": 0.999299,
+        "f1_weighted": 0.999458,
+        "f1_macro_present_classes": 0.333148,
+        "precision_macro_present_classes": 0.333186,
+        "recall_macro_present_classes": 0.333109,
+        "benign_total": 91346,
+        "benign_false_positives": 43,
+        "benign_fpr": 0.000471,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9991,
+            "recall": 0.9995,
+            "f1": 0.9993,
+            "support": 91346
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 1.0,
+            "recall": 0.9991,
+            "f1": 0.9996,
+            "support": 119905
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            91303,
+            31,
+            2,
+            1,
+            3,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            79,
+            0,
+            119800,
+            0,
+            26,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 8.98
+      },
+      {
+        "filename": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "total_valid_rows": 286467,
+        "excluded_train_matching_rows": 18638,
+        "evaluated_rows": 267829,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 5253.61,
+        "accuracy": 0.9991,
+        "f1_weighted": 0.999494,
+        "f1_macro_present_classes": 0.222104,
+        "precision_macro_present_classes": 0.222194,
+        "recall_macro_present_classes": 0.222014,
+        "benign_total": 119115,
+        "benign_false_positives": 150,
+        "benign_fpr": 0.001259,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "PortScan",
+          "Web Attack - Brute Force",
+          "Web Attack - Sql Injection"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9997,
+            "recall": 0.9987,
+            "f1": 0.9992,
+            "support": 119115
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "PortScan": {
+            "precision": 1.0,
+            "recall": 0.9994,
+            "f1": 0.9997,
+            "support": 148714
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Sql Injection": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            118965,
+            125,
+            2,
+            1,
+            14,
+            4,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            55,
+            1,
+            148623,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 10.8
+      },
+      {
+        "filename": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "total_valid_rows": 191033,
+        "excluded_train_matching_rows": 12640,
+        "evaluated_rows": 178393,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 3607.37,
+        "accuracy": 0.997225,
+        "f1_weighted": 0.997173,
+        "f1_macro_present_classes": 0.232375,
+        "precision_macro_present_classes": 0.249061,
+        "recall_macro_present_classes": 0.219699,
+        "benign_total": 176551,
+        "benign_false_positives": 49,
+        "benign_fpr": 0.000278,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "Heartbleed",
+          "Web Attack - Brute Force"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9975,
+            "recall": 0.9997,
+            "f1": 0.9986,
+            "support": 176551
+          },
+          "Bot": {
+            "precision": 0.995,
+            "recall": 0.7579,
+            "f1": 0.8604,
+            "support": 1842
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Heartbleed": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            176502,
+            7,
+            2,
+            10,
+            23,
+            1,
+            3,
+            3
+          ],
+          [
+            446,
+            1396,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 8.27
+      },
+      {
+        "filename": "Monday-WorkingHours.pcap_ISCX.csv",
+        "total_valid_rows": 529918,
+        "excluded_train_matching_rows": 35742,
+        "evaluated_rows": 494176,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 9768.88,
+        "accuracy": 0.999753,
+        "f1_weighted": 0.999877,
+        "f1_macro_present_classes": 0.099988,
+        "precision_macro_present_classes": 0.1,
+        "recall_macro_present_classes": 0.099975,
+        "benign_total": 494176,
+        "benign_false_positives": 122,
+        "benign_fpr": 0.000247,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "DoS slowloris",
+          "PortScan",
+          "Web Attack - Brute Force",
+          "Web Attack - Sql Injection"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 0.9998,
+            "f1": 0.9999,
+            "support": 494176
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS slowloris": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "PortScan": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Sql Injection": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            494054,
+            13,
+            20,
+            10,
+            61,
+            10,
+            1,
+            2,
+            1,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 23.04
+      },
+      {
+        "filename": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "total_valid_rows": 288602,
+        "excluded_train_matching_rows": 18630,
+        "evaluated_rows": 269972,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 5192.74,
+        "accuracy": 0.996385,
+        "f1_weighted": 0.998187,
+        "f1_macro_present_classes": 0.213474,
+        "precision_macro_present_classes": 0.222222,
+        "recall_macro_present_classes": 0.205948,
+        "benign_total": 269965,
+        "benign_false_positives": 975,
+        "benign_fpr": 0.003612,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "FTP-Patator",
+          "Infiltration",
+          "PortScan",
+          "Web Attack - Brute Force"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 0.9964,
+            "f1": 0.9982,
+            "support": 269965
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "FTP-Patator": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Infiltration": {
+            "precision": 1.0,
+            "recall": 0.8571,
+            "f1": 0.9231,
+            "support": 7
+          },
+          "PortScan": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            268990,
+            10,
+            28,
+            38,
+            1,
+            16,
+            0,
+            881,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 11.68
+      },
+      {
+        "filename": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "total_valid_rows": 170366,
+        "excluded_train_matching_rows": 11386,
+        "evaluated_rows": 158980,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 3337.58,
+        "accuracy": 0.995163,
+        "f1_weighted": 0.995118,
+        "f1_macro_present_classes": 0.225834,
+        "precision_macro_present_classes": 0.224568,
+        "recall_macro_present_classes": 0.283995,
+        "benign_total": 156952,
+        "benign_false_positives": 39,
+        "benign_fpr": 0.000248,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "PortScan",
+          "Web Attack - Brute Force",
+          "Web Attack - Sql Injection",
+          "Web Attack - XSS"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9997,
+            "recall": 0.9998,
+            "f1": 0.9997,
+            "support": 156952
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "PortScan": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.7421,
+            "recall": 0.7841,
+            "f1": 0.7626,
+            "support": 1413
+          },
+          "Web Attack - Sql Injection": {
+            "precision": 0.0769,
+            "recall": 0.75,
+            "f1": 0.1395,
+            "support": 4
+          },
+          "Web Attack - XSS": {
+            "precision": 0.4269,
+            "recall": 0.3061,
+            "f1": 0.3565,
+            "support": 611
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            156913,
+            5,
+            2,
+            7,
+            19,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1108,
+            35,
+            251
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            32,
+            0,
+            0,
+            0,
+            2,
+            1,
+            3,
+            385,
+            1,
+            187
+          ]
+        ],
+        "total_elapsed_s": 7.89
+      },
+      {
+        "filename": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "total_valid_rows": 445909,
+        "excluded_train_matching_rows": 29019,
+        "evaluated_rows": 416890,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 8394.82,
+        "accuracy": 0.999417,
+        "f1_weighted": 0.999492,
+        "f1_macro_present_classes": 0.373378,
+        "precision_macro_present_classes": 0.374922,
+        "recall_macro_present_classes": 0.371867,
+        "benign_total": 403926,
+        "benign_false_positives": 61,
+        "benign_fpr": 0.000151,
+        "present_classes": [
+          "BENIGN",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "DoS slowloris",
+          "FTP-Patator",
+          "SSH-Patator",
+          "Web Attack - Brute Force"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9996,
+            "recall": 0.9998,
+            "f1": 0.9997,
+            "support": 403926
+          },
+          "DoS GoldenEye": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Hulk": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS slowloris": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "FTP-Patator": {
+            "precision": 1.0,
+            "recall": 0.9775,
+            "f1": 0.9886,
+            "support": 7501
+          },
+          "SSH-Patator": {
+            "precision": 0.9998,
+            "recall": 0.9976,
+            "f1": 0.9987,
+            "support": 5463
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            403865,
+            8,
+            42,
+            10,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            165,
+            0,
+            0,
+            0,
+            3,
+            7332,
+            0,
+            1
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5450,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 19.14
+      },
+      {
+        "filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "total_valid_rows": 692703,
+        "excluded_train_matching_rows": 42639,
+        "evaluated_rows": 650064,
+        "unsupported_labels_found": [],
+        "inference_time_ms": 153661.32,
+        "accuracy": 0.99671,
+        "f1_weighted": 0.996727,
+        "f1_macro_present_classes": 0.497958,
+        "precision_macro_present_classes": 0.498585,
+        "recall_macro_present_classes": 0.497338,
+        "benign_total": 410898,
+        "benign_false_positives": 97,
+        "benign_fpr": 0.000236,
+        "present_classes": [
+          "BENIGN",
+          "Bot",
+          "DDoS",
+          "DoS GoldenEye",
+          "DoS Hulk",
+          "DoS Slowhttptest",
+          "DoS slowloris",
+          "Heartbleed",
+          "PortScan",
+          "Web Attack - Brute Force",
+          "Web Attack - Sql Injection",
+          "Web Attack - XSS"
+        ],
+        "per_class": {
+          "BENIGN": {
+            "precision": 0.9953,
+            "recall": 0.9998,
+            "f1": 0.9975,
+            "support": 410898
+          },
+          "Bot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "DoS GoldenEye": {
+            "precision": 0.9969,
+            "recall": 0.9949,
+            "f1": 0.9959,
+            "support": 9638
+          },
+          "DoS Hulk": {
+            "precision": 0.9996,
+            "recall": 0.9913,
+            "f1": 0.9955,
+            "support": 218957
+          },
+          "DoS Slowhttptest": {
+            "precision": 0.9953,
+            "recall": 0.9874,
+            "f1": 0.9913,
+            "support": 5161
+          },
+          "DoS slowloris": {
+            "precision": 0.9959,
+            "recall": 0.9946,
+            "f1": 0.9953,
+            "support": 5408
+          },
+          "Heartbleed": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          },
+          "PortScan": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Brute Force": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - Sql Injection": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Web Attack - XSS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix_present_labels": [
+          [
+            410801,
+            5,
+            10,
+            12,
+            52,
+            13,
+            4,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            9589,
+            23,
+            8,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1879,
+            0,
+            0,
+            16,
+            217058,
+            0,
+            0,
+            0,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            41,
+            0,
+            0,
+            2,
+            2,
+            5096,
+            17,
+            0,
+            0,
+            1,
+            0,
+            2
+          ],
+          [
+            21,
+            0,
+            0,
+            0,
+            1,
+            3,
+            5379,
+            0,
+            0,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "total_elapsed_s": 175.58
+      }
+    ]
+  },
+  "true_unseen_day_feasible_for_frozen_model": false,
+  "reason": "active_model.joblib was trained on a 160,000-row stratified 80% split from cicids2017_prepared.csv, which merges all 8 capture-day files (Monday through Friday). Therefore, no capture day in CICIDS2017 is unseen by the frozen model."
+}

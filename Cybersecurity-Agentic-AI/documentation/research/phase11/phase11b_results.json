@@ -1,0 +1,1046 @@
+{
+  "config": {
+    "experiment": "Phase 11B - Unseen Attack-Family Detection (Tuesday Excluded)",
+    "timestamp_utc": "2026-12-05T07:58:28.247358+00:00",
+    "excluded_day": "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "excluded_attack_families": [
+      "FTP-Patator",
+      "SSH-Patator"
+    ],
+    "training_days": [
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ],
+    "algorithm": "xgboost",
+    "model_name": "cicids2017_xgb_phase11b_no_tuesday",
+    "xgboost_params": {
+      "n_estimators": 150,
+      "max_depth": 8,
+      "learning_rate": 0.1,
+      "objective": "multi:softprob",
+      "eval_metric": "mlogloss",
+      "random_state": 42,
+      "n_jobs": 2
+    },
+    "max_rows": 200000,
+    "test_size": 0.2,
+    "random_state": 42,
+    "run_cv": true,
+    "output_dir": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase11b",
+    "environment": {
+      "python": "3.14.7",
+      "platform": "Windows-11-10.0.26200-SP0"
+    }
+  },
+  "seven_day_training_summary": {
+    "artifact_path": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase11b\\cicids2017_xgb_phase11b_no_tuesday_20261205T094734Z.joblib",
+    "trained_classes": [
+      "BENIGN",
+      "Bot",
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS slowloris",
+      "Heartbleed",
+      "Infiltration",
+      "PortScan",
+      "Web Attack \ufffd Brute Force",
+      "Web Attack \ufffd Sql Injection",
+      "Web Attack \ufffd XSS"
+    ],
+    "num_classes": 13,
+    "raw_rows": 200000,
+    "dataset_rows": 190488,
+    "duplicates_removed": 9512,
+    "feature_count": 77,
+    "sampling_info": {
+      "sampled": true,
+      "sampling_strategy": "stratified_without_replacement_rare_preserved",
+      "rare_preserve_threshold": 50,
+      "total_source_rows": 2384834,
+      "sampled_rows": 200000,
+      "target_column": "Label",
+      "source_files": [
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "Monday-WorkingHours.pcap_ISCX.csv",
+        "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "Wednesday-workingHours.pcap_ISCX.csv"
+      ],
+      "original_class_counts": {
+        "BENIGN": 1841023,
+        "DDoS": 128027,
+        "PortScan": 158930,
+        "Bot": 1966,
+        "Infiltration": 36,
+        "Web Attack \ufffd Brute Force": 1507,
+        "Web Attack \ufffd XSS": 652,
+        "Web Attack \ufffd Sql Injection": 21,
+        "DoS slowloris": 5796,
+        "DoS Hulk": 231073,
+        "DoS Slowhttptest": 5499,
+        "DoS GoldenEye": 10293,
+        "Heartbleed": 11
+      },
+      "sampled_class_counts": {
+        "BENIGN": 154346,
+        "DoS Hulk": 19373,
+        "PortScan": 13324,
+        "DDoS": 10733,
+        "DoS GoldenEye": 863,
+        "DoS slowloris": 486,
+        "DoS Slowhttptest": 461,
+        "Bot": 165,
+        "Web Attack \ufffd Brute Force": 126,
+        "Web Attack \ufffd XSS": 55,
+        "Infiltration": 36,
+        "Web Attack \ufffd Sql Injection": 21,
+        "Heartbleed": 11
+      },
+      "class_quotas": {
+        "Infiltration": 36,
+        "Web Attack \ufffd Sql Injection": 21,
+        "Heartbleed": 11,
+        "Web Attack \ufffd XSS": 55,
+        "Web Attack \ufffd Brute Force": 126,
+        "Bot": 165,
+        "DoS Slowhttptest": 461,
+        "DoS slowloris": 486,
+        "DoS GoldenEye": 863,
+        "DDoS": 10733,
+        "PortScan": 13324,
+        "DoS Hulk": 19373,
+        "BENIGN": 154346
+      }
+    },
+    "class_distribution": {
+      "BENIGN": 150154,
+      "DoS Hulk": 15024,
+      "PortScan": 12370,
+      "DDoS": 10733,
+      "DoS GoldenEye": 863,
+      "DoS slowloris": 478,
+      "DoS Slowhttptest": 452,
+      "Bot": 165,
+      "Web Attack \ufffd Brute Force": 126,
+      "Web Attack \ufffd XSS": 55,
+      "Infiltration": 36,
+      "Web Attack \ufffd Sql Injection": 21,
+      "Heartbleed": 11
+    },
+    "train_support": {
+      "BENIGN": 120123,
+      "Bot": 132,
+      "DDoS": 8586,
+      "DoS GoldenEye": 690,
+      "DoS Hulk": 12019,
+      "DoS Slowhttptest": 362,
+      "DoS slowloris": 382,
+      "Heartbleed": 9,
+      "Infiltration": 29,
+      "PortScan": 9896,
+      "Web Attack \ufffd Brute Force": 101,
+      "Web Attack \ufffd Sql Injection": 17,
+      "Web Attack \ufffd XSS": 44
+    },
+    "test_support": {
+      "BENIGN": 30031,
+      "Bot": 33,
+      "DDoS": 2147,
+      "DoS GoldenEye": 173,
+      "DoS Hulk": 3005,
+      "DoS Slowhttptest": 90,
+      "DoS slowloris": 96,
+      "Heartbleed": 2,
+      "Infiltration": 7,
+      "PortScan": 2474,
+      "Web Attack \ufffd Brute Force": 25,
+      "Web Attack \ufffd Sql Injection": 4,
+      "Web Attack \ufffd XSS": 11
+    },
+    "seven_day_holdout_metrics": {
+      "accuracy": 0.998005,
+      "precision": 0.997903,
+      "recall": 0.998005,
+      "f1_score": 0.997937,
+      "weighted_f1": 0.997937,
+      "macro_f1": 0.85217,
+      "false_positive_rate": 0.000966,
+      "confusion_matrix": [
+        [
+          30002,
+          5,
+          1,
+          0,
+          5,
+          0,
+          0,
+          0,
+          1,
+          17,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          23,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          2142,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          170,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          3002,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          86,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          96,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2471,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          19,
+          0,
+          6
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1
+        ]
+      ],
+      "class_labels": [
+        "BENIGN",
+        "Bot",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS slowloris",
+        "Heartbleed",
+        "Infiltration",
+        "PortScan",
+        "Web Attack \ufffd Brute Force",
+        "Web Attack \ufffd Sql Injection",
+        "Web Attack \ufffd XSS"
+      ],
+      "zero_support_classes": [],
+      "per_class_report": {
+        "BENIGN": {
+          "precision": 0.9991341414679632,
+          "recall": 0.9990343311911025,
+          "f1-score": 0.9990842338367272,
+          "support": 30031.0
+        },
+        "Bot": {
+          "precision": 0.8214285714285714,
+          "recall": 0.696969696969697,
+          "f1-score": 0.7540983606557377,
+          "support": 33.0
+        },
+        "DDoS": {
+          "precision": 0.9995333644423705,
+          "recall": 0.9976711690731253,
+          "f1-score": 0.9986013986013986,
+          "support": 2147.0
+        },
+        "DoS GoldenEye": {
+          "precision": 0.9883720930232558,
+          "recall": 0.9826589595375722,
+          "f1-score": 0.9855072463768116,
+          "support": 173.0
+        },
+        "DoS Hulk": {
+          "precision": 0.9973421926910299,
+          "recall": 0.9990016638935109,
+          "f1-score": 0.998171238570241,
+          "support": 3005.0
+        },
+        "DoS Slowhttptest": {
+          "precision": 1.0,
+          "recall": 0.9555555555555556,
+          "f1-score": 0.9772727272727273,
+          "support": 90.0
+        },
+        "DoS slowloris": {
+          "precision": 0.9795918367346939,
+          "recall": 1.0,
+          "f1-score": 0.9896907216494846,
+          "support": 96.0
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 2.0
+        },
+        "Infiltration": {
+          "precision": 0.8571428571428571,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.8571428571428571,
+          "support": 7.0
+        },
+        "PortScan": {
+          "precision": 0.9927681799919646,
+          "recall": 0.9987873888439773,
+          "f1-score": 0.995768688293371,
+          "support": 2474.0
+        },
+        "Web Attack \ufffd Brute Force": {
+          "precision": 0.7307692307692307,
+          "recall": 0.76,
+          "f1-score": 0.7450980392156863,
+          "support": 25.0
+        },
+        "Web Attack \ufffd Sql Injection": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1-score": 0.6666666666666666,
+          "support": 4.0
+        },
+        "Web Attack \ufffd XSS": {
+          "precision": 0.14285714285714285,
+          "recall": 0.09090909090909091,
+          "f1-score": 0.1111111111111111,
+          "support": 11.0
+        },
+        "accuracy": 0.9980051446270145,
+        "macro avg": {
+          "precision": 0.8853030469653138,
+          "recall": 0.833671593316653,
+          "f1-score": 0.8521702530302169,
+          "support": 38098.0
+        },
+        "weighted avg": {
+          "precision": 0.9979026272464748,
+          "recall": 0.9980051446270145,
+          "f1-score": 0.9979366720042082,
+          "support": 38098.0
+        }
+      },
+      "test_samples": 38098
+    },
+    "seven_day_grouped_evaluation": {
+      "accuracy": 0.998478,
+      "precision": 0.998457,
+      "recall": 0.998478,
+      "f1_score": 0.998458,
+      "weighted_f1": 0.998458,
+      "macro_f1": 0.942031,
+      "false_positive_rate": 0.000966,
+      "confusion_matrix": [
+        [
+          23,
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          2142,
+          0,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3359,
+          0,
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          1,
+          5,
+          0,
+          1,
+          30002,
+          17,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          2471,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          35
+        ]
+      ],
+      "class_labels": [
+        "Botnet",
+        "DDoS",
+        "DoS",
+        "Heartbleed",
+        "Infiltration",
+        "Normal",
+        "Port Scanning",
+        "Web Attack"
+      ],
+      "zero_support_classes": [],
+      "per_class_report": {
+        "Botnet": {
+          "precision": 0.8214285714285714,
+          "recall": 0.696969696969697,
+          "f1-score": 0.7540983606557377,
+          "support": 33.0
+        },
+        "DDoS": {
+          "precision": 0.9995333644423705,
+          "recall": 0.9976711690731253,
+          "f1-score": 0.9986013986013986,
+          "support": 2147.0
+        },
+        "DoS": {
+          "precision": 0.9979203802733214,
+          "recall": 0.998513674197384,
+          "f1-score": 0.9982169390787519,
+          "support": 3364.0
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 2.0
+        },
+        "Infiltration": {
+          "precision": 0.8571428571428571,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.8571428571428571,
+          "support": 7.0
+        },
+        "Normal": {
+          "precision": 0.9991341414679632,
+          "recall": 0.9990343311911025,
+          "f1-score": 0.9990842338367272,
+          "support": 30031.0
+        },
+        "Port Scanning": {
+          "precision": 0.9927681799919646,
+          "recall": 0.9987873888439773,
+          "f1-score": 0.995768688293371,
+          "support": 2474.0
+        },
+        "Web Attack": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1-score": 0.9333333333333333,
+          "support": 40.0
+        },
+        "accuracy": 0.9984776103732479,
+        "macro avg": {
+          "precision": 0.958490936843381,
+          "recall": 0.9278898896772679,
+          "f1-score": 0.9420307263677721,
+          "support": 38098.0
+        },
+        "weighted avg": {
+          "precision": 0.9984570138925636,
+          "recall": 0.9984776103732479,
+          "f1-score": 0.9984578698693277,
+          "support": 38098.0
+        }
+      },
+      "test_samples": 38098,
+      "class_mapping": {
+        "BENIGN": "Normal",
+        "Bot": "Botnet",
+        "DDoS": "DDoS",
+        "DoS GoldenEye": "DoS",
+        "DoS Hulk": "DoS",
+        "DoS Slowhttptest": "DoS",
+        "DoS slowloris": "DoS",
+        "Heartbleed": "Heartbleed",
+        "Infiltration": "Infiltration",
+        "PortScan": "Port Scanning",
+        "Web Attack \ufffd Brute Force": "Web Attack",
+        "Web Attack \ufffd Sql Injection": "Web Attack",
+        "Web Attack \ufffd XSS": "Web Attack"
+      }
+    },
+    "seven_day_cross_validation": {
+      "executed": true,
+      "n_splits": 5,
+      "leakage_free_per_fold_preprocessing": true,
+      "summary": {
+        "accuracy": {
+          "mean": 0.998514,
+          "std": 7.9e-05
+        },
+        "macro_f1": {
+          "mean": 0.876554,
+          "std": 0.01393
+        },
+        "weighted_f1": {
+          "mean": 0.998476,
+          "std": 7.2e-05
+        },
+        "precision": {
+          "mean": 0.998507,
+          "std": 0.000107
+        },
+        "recall": {
+          "mean": 0.998514,
+          "std": 7.9e-05
+        },
+        "false_positive_rate": {
+          "mean": 0.000793,
+          "std": 0.00013
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "accuracy": 0.99853,
+          "macro_f1": 0.850914,
+          "weighted_f1": 0.998489,
+          "precision": 0.998494,
+          "recall": 0.99853,
+          "false_positive_rate": 0.000733
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.998609,
+          "macro_f1": 0.885191,
+          "weighted_f1": 0.998566,
+          "precision": 0.998568,
+          "recall": 0.998609,
+          "false_positive_rate": 0.000566
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.998399,
+          "macro_f1": 0.891946,
+          "weighted_f1": 0.998354,
+          "precision": 0.998338,
+          "recall": 0.998399,
+          "false_positive_rate": 0.000866
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.998583,
+          "macro_f1": 0.877287,
+          "weighted_f1": 0.998521,
+          "precision": 0.99866,
+          "recall": 0.998583,
+          "false_positive_rate": 0.000932
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.998451,
+          "macro_f1": 0.877433,
+          "weighted_f1": 0.99845,
+          "precision": 0.998475,
+          "recall": 0.998451,
+          "false_positive_rate": 0.000866
+        }
+      ],
+      "per_class_support_across_folds": {
+        "BENIGN": [
+          30031,
+          30031,
+          30031,
+          30031,
+          30030
+        ],
+        "Bot": [
+          33,
+          33,
+          33,
+          33,
+          33
+        ],
+        "DDoS": [
+          2147,
+          2147,
+          2146,
+          2146,
+          2147
+        ],
+        "DoS GoldenEye": [
+          173,
+          173,
+          172,
+          172,
+          173
+        ],
+        "DoS Hulk": [
+          3005,
+          3004,
+          3005,
+          3005,
+          3005
+        ],
+        "DoS Slowhttptest": [
+          90,
+          90,
+          90,
+          91,
+          91
+        ],
+        "DoS slowloris": [
+          95,
+          96,
+          96,
+          96,
+          95
+        ],
+        "Heartbleed": [
+          2,
+          2,
+          3,
+          2,
+          2
+        ],
+        "Infiltration": [
+          7,
+          8,
+          7,
+          7,
+          7
+        ],
+        "PortScan": [
+          2474,
+          2474,
+          2474,
+          2474,
+          2474
+        ],
+        "Web Attack \ufffd Brute Force": [
+          25,
+          25,
+          26,
+          25,
+          25
+        ],
+        "Web Attack \ufffd Sql Injection": [
+          5,
+          4,
+          4,
+          4,
+          4
+        ],
+        "Web Attack \ufffd XSS": [
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "insufficient_classes": {},
+      "warnings": []
+    }
+  },
+  "authoritative_train_hash_reconstruction": {
+    "sampled_rows": 200000,
+    "cleaned_rows": 190488,
+    "duplicates_removed": 9512,
+    "train_rows": 152390,
+    "holdout_rows": 38098,
+    "unique_train_hashes": 152381
+  },
+  "tuesday_filtering": {
+    "tuesday_raw_rows": 445909,
+    "total_excluded_matching_x_train": 5164,
+    "total_eligible_rows": 440745,
+    "total_unique_eligible_rows": 419760,
+    "total_internal_duplicates_within_eligible": 20985,
+    "per_class": {
+      "BENIGN": {
+        "raw_rows": 432074,
+        "excluded_matching_x_train": 5164,
+        "eligible_rows": 426910,
+        "unique_eligible_rows": 410608,
+        "internal_duplicates_within_eligible": 16302
+      },
+      "FTP-Patator": {
+        "raw_rows": 7938,
+        "excluded_matching_x_train": 0,
+        "eligible_rows": 7938,
+        "unique_eligible_rows": 5933,
+        "internal_duplicates_within_eligible": 2005
+      },
+      "SSH-Patator": {
+        "raw_rows": 5897,
+        "excluded_matching_x_train": 0,
+        "eligible_rows": 5897,
+        "unique_eligible_rows": 3219,
+        "internal_duplicates_within_eligible": 2678
+      }
+    }
+  },
+  "tuesday_binary_evaluation_all_eligible": {
+    "total_evaluated": 440745,
+    "binary_confusion_matrix_labels": [
+      "BENIGN (0)",
+      "ATTACK (1)"
+    ],
+    "binary_confusion_matrix": [
+      [
+        426603,
+        307
+      ],
+      [
+        13815,
+        20
+      ]
+    ],
+    "tn": 426603,
+    "fp": 307,
+    "fn": 13815,
+    "tp": 20,
+    "benign_fpr": 0.0007191211262326954,
+    "benign_specificity": 0.9992808788737673,
+    "combined_unseen_attack_recall": 0.0014456089627755693,
+    "binary_precision": 0.06116207951070336,
+    "binary_recall": 0.0014456089627755693,
+    "binary_f1": 0.002824459822059031,
+    "per_class": {
+      "BENIGN": {
+        "support": 426910,
+        "predicted_benign": 426603,
+        "predicted_attack": 307,
+        "predicted_class_breakdown": {
+          "BENIGN": 426603,
+          "DoS Hulk": 251,
+          "PortScan": 40,
+          "DoS Slowhttptest": 10,
+          "DoS GoldenEye": 3,
+          "Bot": 2,
+          "Heartbleed": 1
+        },
+        "predicted_attack_class_breakdown": {
+          "DoS Hulk": 251,
+          "PortScan": 40,
+          "DoS Slowhttptest": 10,
+          "DoS GoldenEye": 3,
+          "Bot": 2,
+          "Heartbleed": 1
+        },
+        "fpr": 0.0007191211262326954,
+        "specificity": 0.9992808788737673,
+        "errors_false_positives": 307
+      },
+      "FTP-Patator": {
+        "support": 7938,
+        "predicted_benign": 7937,
+        "predicted_attack": 1,
+        "predicted_class_breakdown": {
+          "BENIGN": 7937,
+          "Web Attack \ufffd XSS": 1
+        },
+        "predicted_attack_class_breakdown": {
+          "Web Attack \ufffd XSS": 1
+        },
+        "attack_detection_recall": 0.00012597631645250694,
+        "errors_missed_as_benign": 7937
+      },
+      "SSH-Patator": {
+        "support": 5897,
+        "predicted_benign": 5878,
+        "predicted_attack": 19,
+        "predicted_class_breakdown": {
+          "BENIGN": 5878,
+          "PortScan": 17,
+          "DoS Hulk": 2
+        },
+        "predicted_attack_class_breakdown": {
+          "PortScan": 17,
+          "DoS Hulk": 2
+        },
+        "attack_detection_recall": 0.0032219772765813125,
+        "errors_missed_as_benign": 5878
+      }
+    }
+  },
+  "tuesday_binary_evaluation_unique_eligible": {
+    "total_evaluated": 419760,
+    "binary_confusion_matrix_labels": [
+      "BENIGN (0)",
+      "ATTACK (1)"
+    ],
+    "binary_confusion_matrix": [
+      [
+        410402,
+        206
+      ],
+      [
+        9132,
+        20
+      ]
+    ],
+    "tn": 410402,
+    "fp": 206,
+    "fn": 9132,
+    "tp": 20,
+    "benign_fpr": 0.0005016950473444258,
+    "benign_specificity": 0.9994983049526556,
+    "combined_unseen_attack_recall": 0.0021853146853146855,
+    "binary_precision": 0.08849557522123894,
+    "binary_recall": 0.0021853146853146855,
+    "binary_f1": 0.0042653017701002344,
+    "per_class": {
+      "BENIGN": {
+        "support": 410608,
+        "predicted_benign": 410402,
+        "predicted_attack": 206,
+        "predicted_class_breakdown": {
+          "BENIGN": 410402,
+          "DoS Hulk": 150,
+          "PortScan": 40,
+          "DoS Slowhttptest": 10,
+          "DoS GoldenEye": 3,
+          "Bot": 2,
+          "Heartbleed": 1
+        },
+        "predicted_attack_class_breakdown": {
+          "DoS Hulk": 150,
+          "PortScan": 40,
+          "DoS Slowhttptest": 10,
+          "DoS GoldenEye": 3,
+          "Bot": 2,
+          "Heartbleed": 1
+        },
+        "fpr": 0.0005016950473444258,
+        "specificity": 0.9994983049526556,
+        "errors_false_positives": 206
+      },
+      "FTP-Patator": {
+        "support": 5933,
+        "predicted_benign": 5932,
+        "predicted_attack": 1,
+        "predicted_class_breakdown": {
+          "BENIGN": 5932,
+          "Web Attack \ufffd XSS": 1
+        },
+        "predicted_attack_class_breakdown": {
+          "Web Attack \ufffd XSS": 1
+        },
+        "attack_detection_recall": 0.00016854879487611664,
+        "errors_missed_as_benign": 5932
+      },
+      "SSH-Patator": {
+        "support": 3219,
+        "predicted_benign": 3200,
+        "predicted_attack": 19,
+        "predicted_class_breakdown": {
+          "BENIGN": 3200,
+          "PortScan": 17,
+          "DoS Hulk": 2
+        },
+        "predicted_attack_class_breakdown": {
+          "PortScan": 17,
+          "DoS Hulk": 2
+        },
+        "attack_detection_recall": 0.005902454178316247,
+        "errors_missed_as_benign": 3200
+      }
+    }
+  }
+}

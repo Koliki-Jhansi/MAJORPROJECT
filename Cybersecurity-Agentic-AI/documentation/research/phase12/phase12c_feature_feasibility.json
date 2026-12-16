@@ -1,0 +1,127 @@
+{
+  "phase": "Phase 12C - Session-Level and Temporal Feature Feasibility Audit",
+  "dataset_directory": "backend/dataset/MachineLearningCVE",
+  "csv_schema_findings": {
+    "total_columns_per_csv": 79,
+    "unique_model_features": 77,
+    "redundant_columns": ["Fwd Header Length.1"],
+    "target_column": "Label",
+    "has_source_ip": false,
+    "has_destination_ip": false,
+    "has_source_port": false,
+    "has_flow_id": false,
+    "has_timestamp": false,
+    "has_protocol": false,
+    "live_system_has_identifiers": true,
+    "live_system_identifiers": [
+      "source_ip",
+      "destination_ip",
+      "source_port",
+      "destination_port",
+      "protocol",
+      "event_timestamp",
+      "event_uid"
+    ]
+  },
+  "candidate_features": [
+    {
+      "feature": "Flow counts per source IP and destination IP",
+      "required_source_columns": ["source_ip", "destination_ip", "event_timestamp"],
+      "exact_calculation": "Count of flows grouped by (source_ip, destination_ip) in a causal sliding window [t - W, t].",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if causal window [t - W, t] and split by capture day/session; high if future flows or target labels are used.",
+      "computable_online": true
+    },
+    {
+      "feature": "Connection attempts within fixed time windows",
+      "required_source_columns": ["source_ip", "destination_ip", "destination_port", "event_timestamp"],
+      "exact_calculation": "Count of connection flows per source_ip (or (source_ip, destination_port)) in causal windows W in {10s, 60s, 300s}.",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Forward/reverse packet count aggregates (per window)",
+      "required_source_columns": ["source_ip", "event_timestamp", "Total Fwd Packets", "Total Backward Packets"],
+      "exact_calculation": "Sum/mean/ratio of Total Fwd Packets and Total Backward Packets per source_ip over causal window [t - W, t]. (Single-flow totals exist in CSV; cross-flow window aggregates do not.)",
+      "available_in_current_cicids_csvs": "Partial (within-flow only; cross-flow window unavailable without IP/timestamp)",
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Total bytes per time window",
+      "required_source_columns": ["source_ip", "event_timestamp", "Total Length of Fwd Packets", "Total Length of Bwd Packets"],
+      "exact_calculation": "Rolling sum of forward + backward payload bytes per source_ip or (source_ip, destination_ip) over [t - W, t].",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Average and maximum flow duration (per window)",
+      "required_source_columns": ["source_ip", "event_timestamp", "Flow Duration"],
+      "exact_calculation": "Rolling mean and max of Flow Duration per source_ip over [t - W, t]. (Single-flow Flow Duration exists in CSV.)",
+      "available_in_current_cicids_csvs": "Partial (within-flow Flow Duration only)",
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Inter-arrival time statistics (cross-flow vs within-flow)",
+      "required_source_columns": ["source_ip", "event_timestamp", "Flow IAT Mean", "Flow IAT Std", "Flow IAT Max", "Flow IAT Min"],
+      "exact_calculation": "Within-flow packet IATs exist in CSV. Cross-flow connection start-time delta (t_i - t_{i-1}) per source_ip requires timestamps and IPs.",
+      "available_in_current_cicids_csvs": "Partial (within-flow packet IAT only; cross-flow IAT unavailable)",
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if backward-looking delta (t_i - t_{i-1}).",
+      "computable_online": true
+    },
+    {
+      "feature": "Repeated connection attempts to the same destination",
+      "required_source_columns": ["source_ip", "destination_ip", "destination_port", "event_timestamp"],
+      "exact_calculation": "Causal count of flows sharing (source_ip, destination_ip, destination_port) in [t - W, t].",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Source-to-destination connection frequency",
+      "required_source_columns": ["source_ip", "destination_ip", "event_timestamp"],
+      "exact_calculation": "Flows per second = count(source_ip, destination_ip in [t - W, t]) / W.",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "TCP flag frequency and combinations",
+      "required_source_columns": ["FIN Flag Count", "SYN Flag Count", "RST Flag Count", "PSH Flag Count", "ACK Flag Count", "URG Flag Count", "CWE Flag Count", "ECE Flag Count"],
+      "exact_calculation": "Within-flow flag counts and ratios (e.g., PSH/ACK/SYN/RST ratios) exist in CSV. Cross-flow flag rates per source_ip require IPs and timestamps.",
+      "available_in_current_cicids_csvs": "Partial (within-flow counts/combinations available; per-IP window rates unavailable)",
+      "requires_pcap_or_trafficlabelling_or_live": "Within-flow: false; Cross-flow rate: true",
+      "label_leakage_risk": "None for within-flow ratios or causal windows.",
+      "computable_online": true
+    },
+    {
+      "feature": "Destination port diversity",
+      "required_source_columns": ["source_ip", "Destination Port", "event_timestamp"],
+      "exact_calculation": "Count of distinct Destination Port values per source_ip in [t - W, t] (distinguishes PortScan vs single-port Patator).",
+      "available_in_current_cicids_csvs": false,
+      "requires_pcap_or_trafficlabelling_or_live": true,
+      "label_leakage_risk": "None if strictly causal [t - W, t].",
+      "computable_online": true
+    },
+    {
+      "feature": "Failed or short connection patterns",
+      "required_source_columns": ["Flow Duration", "Total Fwd Packets", "Total Backward Packets", "RST Flag Count", "SYN Flag Count", "FIN Flag Count"],
+      "exact_calculation": "Within-flow indicators (e.g., zero-reply flows, RST>0, short duration) exist in CSV; however, FTP/SSH-Patator had 0 RST flags and median 6-14 fwd/bwd packets, so application-layer auth failure codes (230 vs 530 FTP, SSH auth fail) require PCAP/logs.",
+      "available_in_current_cicids_csvs": "Partial (transport-level short/RST flows only; auth failure status unavailable)",
+      "requires_pcap_or_trafficlabelling_or_live": "True for application-layer auth failures (Wazuh/Suricata/PCAP)",
+      "label_leakage_risk": "None if computed from observed flow/log attributes.",
+      "computable_online": true
+    }
+  ]
+}

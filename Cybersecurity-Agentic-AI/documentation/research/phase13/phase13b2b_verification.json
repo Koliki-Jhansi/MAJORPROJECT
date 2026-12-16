@@ -1,0 +1,40 @@
+{
+  "phase": "Phase 13B-2B - Suricata EVE Telemetry Ingestion Hardening",
+  "status": "IMPLEMENTED_AND_VERIFIED",
+  "modified_files": [
+    "backend/services/suricata_service.py",
+    "backend/api/events.py"
+  ],
+  "created_files": [
+    "backend/tests/test_suricata_hardening.py"
+  ],
+  "supported_event_types": ["alert", "flow", null],
+  "limits": {
+    "max_ndjson_line_bytes": 65536,
+    "max_records_per_upload_default": 200,
+    "max_records_per_upload_cap": 5000,
+    "max_record_errors_reported": 50
+  },
+  "controls_verified": {
+    "malformed_ndjson_line_isolation": true,
+    "empty_lines_skipped": true,
+    "unsupported_event_types_isolated": true,
+    "ip_port_proto_validation": true,
+    "flow_and_alert_separated_on_shared_flow_id": true,
+    "sensor_and_capture_session_isolated": true,
+    "client_uid_spoofing_blocked": true,
+    "timezone_aware_normalized_to_utc": true,
+    "naive_or_missing_ts_marked_non_explicit": true,
+    "invalid_and_future_ts_isolated": true,
+    "ground_truth_injection_blocked": true,
+    "rbac_enforced": true
+  },
+  "pytest_suite": {
+    "command": "pytest -v",
+    "total": 57,
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 111.10
+  }
+}

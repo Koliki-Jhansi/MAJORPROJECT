@@ -1,0 +1,100 @@
+{
+  "phase": "Phase 12F - Real Network Telemetry Collection Architecture and Integration Feasibility",
+  "existing_integrations_verified_in_code": {
+    "suricata_eve_json": {
+      "status": "PARTIAL_FILE_UPLOAD_ONLY",
+      "file": "backend/services/suricata_service.py",
+      "notes": "Parses event_type in {None, 'alert', 'flow'} via /api/events/upload; no live EVE tailing/daemon; populates only 7 raw_features; flow_id/suricata-idx UID collision risk."
+    },
+    "wazuh": {
+      "status": "PARTIAL_NORMALIZER_AND_STUBBED_CLIENT",
+      "file": "backend/services/wazuh_service.py",
+      "notes": "normalize_wazuh_alerts maps only 2 raw_features; fetch_wazuh_alerts queries /agents instead of an alerts index and defaults WAZUH_VERIFY_SSL=false."
+    },
+    "zeek_conn_log": {
+      "status": "NOT_INTEGRATED",
+      "file": null,
+      "notes": "No Zeek parser exists in codebase."
+    }
+  },
+  "telemetry_source_field_mapping": [
+    {
+      "canonical_field": "event_timestamp",
+      "suricata_eve": "timestamp (ISO-8601)",
+      "wazuh_alert": "timestamp (ISO-8601)",
+      "zeek_conn_log": "ts (epoch seconds float or ISO-8601)",
+      "network_event_column": "event_timestamp (DateTime timezone=True)"
+    },
+    {
+      "canonical_field": "source_ip",
+      "suricata_eve": "src_ip",
+      "wazuh_alert": "data.srcip | agent.ip",
+      "zeek_conn_log": "id.orig_h",
+      "network_event_column": "source_ip (String 64)"
+    },
+    {
+      "canonical_field": "destination_ip",
+      "suricata_eve": "dest_ip",
+      "wazuh_alert": "data.dstip",
+      "zeek_conn_log": "id.resp_h",
+      "network_event_column": "destination_ip (String 64)"
+    },
+    {
+      "canonical_field": "source_port",
+      "suricata_eve": "src_port",
+      "wazuh_alert": "data.srcport",
+      "zeek_conn_log": "id.orig_p",
+      "network_event_column": "source_port (Integer nullable)"
+    },
+    {
+      "canonical_field": "destination_port",
+      "suricata_eve": "dest_port",
+      "wazuh_alert": "data.dstport",
+      "zeek_conn_log": "id.resp_p",
+      "network_event_column": "destination_port (Integer nullable)"
+    },
+    {
+      "canonical_field": "protocol",
+      "suricata_eve": "proto",
+      "wazuh_alert": "data.protocol",
+      "zeek_conn_log": "proto",
+      "network_event_column": "protocol (String 32)"
+    },
+    {
+      "canonical_field": "packet_counts",
+      "suricata_eve": "flow.pkts_toserver, flow.pkts_toclient",
+      "wazuh_alert": "Unavailable in standard Wazuh host alerts",
+      "zeek_conn_log": "orig_pkts, resp_pkts",
+      "network_event_column": "raw_features (JSON)"
+    },
+    {
+      "canonical_field": "byte_counts",
+      "suricata_eve": "flow.bytes_toserver, flow.bytes_toclient",
+      "wazuh_alert": "Unavailable in standard Wazuh host alerts",
+      "zeek_conn_log": "orig_bytes, resp_bytes",
+      "network_event_column": "raw_features (JSON)"
+    },
+    {
+      "canonical_field": "event_identifier",
+      "suricata_eve": "flow_id + event_type + timestamp",
+      "wazuh_alert": "id",
+      "zeek_conn_log": "uid",
+      "network_event_column": "event_uid (String 128 unique)"
+    },
+    {
+      "canonical_field": "alert_or_attack_label",
+      "suricata_eve": "alert.signature, alert.category, alert.severity (IDS alert, NOT ground truth)",
+      "wazuh_alert": "rule.id, rule.description, rule.groups, rule.level (IDS alert, NOT ground truth)",
+      "zeek_conn_log": "conn_state (e.g., S0, SF, REJ, RSTO) - no attack label",
+      "network_event_column": "MISSING: requires ground_truth_label + label_provenance columns"
+    }
+  ],
+  "recommended_network_event_schema_additions": [
+    "ingested_at (DateTime timezone=True) - separate from original event_timestamp",
+    "timestamp_is_explicit (Boolean) - distinguish real sensor timestamps from ingestion fallback",
+    "sensor_id (String 64, indexed) - identify Suricata/Zeek/Wazuh sensor or capture source",
+    "capture_session_id (String 64, indexed) - isolate capture days/sessions cleanly",
+    "ground_truth_label (String 64, nullable) - verified benign/attack label for ML training",
+    "label_provenance (String 32, nullable) - enum: ground_truth | analyst_verified | ids_alert | ml_prediction"
+  ]
+}

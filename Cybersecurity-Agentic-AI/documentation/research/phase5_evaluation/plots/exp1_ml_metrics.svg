@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="292" viewBox="0 0 760 292">
+<rect width="100%" height="100%" fill="#0f172a" rx="8"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Experiment 1: Frozen XGBoost Held-Out Metrics (n=40,000, seed=42)</text>
+<text x="24" y="73" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Accuracy</text>
+<rect x="240" y="54" width="429.3" height="28" fill="#38bdf8" rx="4"/>
+<text x="677.3" y="73" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">99.84%</text>
+<text x="24" y="115" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Weighted F1</text>
+<rect x="240" y="96" width="429.3" height="28" fill="#38bdf8" rx="4"/>
+<text x="677.3" y="115" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">99.84%</text>
+<text x="24" y="157" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Macro F1</text>
+<rect x="240" y="138" width="385.7" height="28" fill="#38bdf8" rx="4"/>
+<text x="633.7" y="157" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">89.7%</text>
+<text x="24" y="199" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Macro Precision</text>
+<rect x="240" y="180" width="392.7" height="28" fill="#38bdf8" rx="4"/>
+<text x="640.7" y="199" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">91.32%</text>
+<text x="24" y="241" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Macro Recall</text>
+<rect x="240" y="222" width="380.1" height="28" fill="#38bdf8" rx="4"/>
+<text x="628.1" y="241" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12">88.39%</text>
+</svg>

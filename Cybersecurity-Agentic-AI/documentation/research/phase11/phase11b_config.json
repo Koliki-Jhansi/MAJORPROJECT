@@ -1,0 +1,38 @@
+{
+  "experiment": "Phase 11B - Unseen Attack-Family Detection (Tuesday Excluded)",
+  "timestamp_utc": "2026-12-05T07:58:28.247358+00:00",
+  "excluded_day": "Tuesday-WorkingHours.pcap_ISCX.csv",
+  "excluded_attack_families": [
+    "FTP-Patator",
+    "SSH-Patator"
+  ],
+  "training_days": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "algorithm": "xgboost",
+  "model_name": "cicids2017_xgb_phase11b_no_tuesday",
+  "xgboost_params": {
+    "n_estimators": 150,
+    "max_depth": 8,
+    "learning_rate": 0.1,
+    "objective": "multi:softprob",
+    "eval_metric": "mlogloss",
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "max_rows": 200000,
+  "test_size": 0.2,
+  "random_state": 42,
+  "run_cv": true,
+  "output_dir": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase11b",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26200-SP0"
+  }
+}

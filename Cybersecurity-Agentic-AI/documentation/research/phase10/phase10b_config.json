@@ -1,0 +1,26 @@
+{
+  "experiment": "Phase 10B - Strict Unseen-Day Generalization (Monday Excluded)",
+  "timestamp_utc": "2026-12-05T06:43:26.754161+00:00",
+  "excluded_day": "Monday-WorkingHours.pcap_ISCX.csv",
+  "training_days": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "algorithm": "xgboost",
+  "model_name": "cicids2017_xgb_phase10b_no_monday",
+  "max_rows": 200000,
+  "test_size": 0.2,
+  "random_state": 42,
+  "run_cv": true,
+  "output_dir": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\experiments\\phase10b",
+  "active_model_path": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\trained_models\\active_model.joblib",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26200-SP0"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "phase": "Phase 13C-3 - Controlled Wazuh Integration Testing",
+  "verdict": "FAIL",
+  "stopped_at_stage": "Preflight Configuration",
+  "preflight_checks": {
+    "wazuh_enabled": false,
+    "wazuh_indexer_url_set": false,
+    "wazuh_api_url_set": true,
+    "wazuh_api_user_set": false,
+    "wazuh_api_password_set": false,
+    "wazuh_verify_ssl_raw": "false",
+    "wazuh_verify_ssl_effective": false,
+    "wazuh_ca_bundle_set": false,
+    "wazuh_connect_timeout_set": false,
+    "wazuh_read_timeout_set": false
+  },
+  "stage_a_read_only_connectivity": "NOT_RUN_PREFLIGHT_BLOCKED",
+  "stage_b_dry_run_mapping": "NOT_RUN_PREFLIGHT_BLOCKED",
+  "stage_c_controlled_persistence": "NOT_RUN_PREFLIGHT_BLOCKED",
+  "database_counts": {
+    "network_events_before": 503,
+    "network_events_after": 503
+  },
+  "required_configuration_items": [
+    "WAZUH_ENABLED=true",
+    "WAZUH_INDEXER_URL=https://<wazuh-indexer-host>:9200",
+    "WAZUH_API_USER=<configured_indexer_username>",
+    "WAZUH_API_PASSWORD=<configured_indexer_password>",
+    "WAZUH_VERIFY_SSL=true",
+    "WAZUH_CA_BUNDLE=<path_to_indexer_ca_pem_if_private_ca>",
+    "WAZUH_CONNECT_TIMEOUT=5.0",
+    "WAZUH_READ_TIMEOUT=15.0"
+  ]
+}

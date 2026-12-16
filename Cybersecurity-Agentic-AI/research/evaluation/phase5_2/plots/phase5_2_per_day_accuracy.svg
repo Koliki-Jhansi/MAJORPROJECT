@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="386" viewBox="0 0 820 386">
+<rect width="100%" height="100%" fill="#0f172a" rx="8"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Phase 5.2: Per-Day Non-Training-Row Accuracy (Not Unseen-Day)</text>
+<text x="24" y="72" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Friday-WorkingHours-Afternoon-DDos</text>
+<rect x="340" y="54" width="369.7" height="26" fill="#38bdf8" rx="4"/>
+<text x="717.7" y="72" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.93% (FPR 0.00047)</text>
+<text x="24" y="110" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Friday-WorkingHours-Afternoon-PortScan</text>
+<rect x="340" y="92" width="369.7" height="26" fill="#38bdf8" rx="4"/>
+<text x="717.7" y="110" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.91% (FPR 0.00126)</text>
+<text x="24" y="148" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Friday-WorkingHours-Morning</text>
+<rect x="340" y="130" width="369.0" height="26" fill="#38bdf8" rx="4"/>
+<text x="717.0" y="148" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.722% (FPR 0.00028)</text>
+<text x="24" y="186" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Monday-WorkingHours</text>
+<rect x="340" y="168" width="369.9" height="26" fill="#38bdf8" rx="4"/>
+<text x="717.9" y="186" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.975% (FPR 0.00025)</text>
+<text x="24" y="224" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Thursday-WorkingHours-Afternoon-Infilteration</text>
+<rect x="340" y="206" width="368.7" height="26" fill="#38bdf8" rx="4"/>
+<text x="716.7" y="224" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.638% (FPR 0.00361)</text>
+<text x="24" y="262" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Thursday-WorkingHours-Morning-WebAttacks</text>
+<rect x="340" y="244" width="368.2" height="26" fill="#38bdf8" rx="4"/>
+<text x="716.2" y="262" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.516% (FPR 0.00025)</text>
+<text x="24" y="300" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Tuesday-WorkingHours</text>
+<rect x="340" y="282" width="369.8" height="26" fill="#38bdf8" rx="4"/>
+<text x="717.8" y="300" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.942% (FPR 0.00015)</text>
+<text x="24" y="338" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11">Wednesday-workingHours</text>
+<rect x="340" y="320" width="368.8" height="26" fill="#38bdf8" rx="4"/>
+<text x="716.8" y="338" fill="#f1f5f9" font-family="Consolas, monospace" font-size="11">99.671% (FPR 0.00024)</text>
+</svg>

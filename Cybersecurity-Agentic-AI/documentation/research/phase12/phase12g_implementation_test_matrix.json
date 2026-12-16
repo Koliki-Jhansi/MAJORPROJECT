@@ -1,0 +1,77 @@
+{
+  "phase": "Phase 12G - Telemetry Integration Implementation Readiness and Test Matrix",
+  "test_cases": [
+    {
+      "id": "T01",
+      "category": "Suricata EVE Parsing",
+      "scenario": "Valid Suricata EVE flow event",
+      "expected_behavior": "Extracts src_ip, dest_ip, src_port, dest_port, proto, timestamp, flow_id, flow.age, flow.pkts_toserver/toclient, flow.bytes_toserver/toclient; sets timestamp_is_explicit=True and stable SHA-256 event_uid."
+    },
+    {
+      "id": "T02",
+      "category": "Suricata EVE Parsing",
+      "scenario": "Valid Suricata EVE alert event",
+      "expected_behavior": "Extracts alert.signature, alert.category, alert.severity, 5-tuple, and explicit timestamp; stores alert metadata as label_provenance='ids_alert' (not ground_truth)."
+    },
+    {
+      "id": "T03",
+      "category": "Malformed / Missing Fields",
+      "scenario": "Suricata EVE event missing optional fields (no flow, no src_port, no flow_id)",
+      "expected_behavior": "Does not raise KeyError; defaults missing numeric counters safely, preserves src_port=None, computes deterministic canonical hash UID instead of suricata-idx."
+    },
+    {
+      "id": "T04",
+      "category": "Timestamp Validation",
+      "scenario": "Invalid or unparseable timestamp string",
+      "expected_behavior": "Falls back cleanly or rejects per strict sensor policy; sets timestamp_is_explicit=False so it is excluded from temporal feature windows."
+    },
+    {
+      "id": "T05",
+      "category": "Deduplication & UID",
+      "scenario": "Duplicate Suricata EVE event submitted twice",
+      "expected_behavior": "Second submission is skipped via event_uid uniqueness; inserted=0, duplicates_skipped=1."
+    },
+    {
+      "id": "T06",
+      "category": "UID Collision Resistance",
+      "scenario": "Alert and flow events sharing identical Suricata flow_id",
+      "expected_behavior": "Distinct event_uid values generated because UID hash includes event_type, timestamp, and canonical payload fields rather than bare flow_id."
+    },
+    {
+      "id": "T07",
+      "category": "Replay Protection",
+      "scenario": "Client supplies forged event_uid or replays stale signed batch",
+      "expected_behavior": "Server recomputes canonical event_uid (ignoring/verifying client UID) and rejects replayed nonces/expired timestamps outside drift window."
+    },
+    {
+      "id": "T08",
+      "category": "Timestamp Drift",
+      "scenario": "Sensor event_timestamp differs from server ingested_at beyond allowed skew",
+      "expected_behavior": "Rejects or flags excessive future/past drift (e.g., > 300s future skew) from live ingestion while preserving historical replay mode under explicit capture_session_id."
+    },
+    {
+      "id": "T09",
+      "category": "Wazuh Integration",
+      "scenario": "Wazuh alert normalization (SSH/FTP authentication failure)",
+      "expected_behavior": "Extracts data.srcip, data.dstip, data.srcport, data.dstport, rule.id, rule.level, timestamp, host/agent identity; sets label_provenance='ids_alert'."
+    },
+    {
+      "id": "T10",
+      "category": "Backward Compatibility",
+      "scenario": "Legacy CICIDS2017 CSV upload via /api/events/upload",
+      "expected_behavior": "Continues to ingest cleanly with timestamp_is_explicit=False, source_type='csv', and deterministic UID without breaking existing tests."
+    },
+    {
+      "id": "T11",
+      "category": "Backward Compatibility",
+      "scenario": "Existing 503 NetworkEvent rows after schema migration",
+      "expected_behavior": "All 503 existing rows remain readable via ORM and GET /api/events with default ingested_at=created_at and timestamp_is_explicit=False."
+    },
+    {
+      "id": "T12",
+      "category": "Auth & RBAC",
+      "scenario": "Unauthenticated or unauthorized role calls telemetry ingestion",
+      "expected_behavior": "Returns 401/403; only authenticated sensor/admin roles can push live sensor telemetry; rate limiting returns 429 on abuse."
+    }
+  ]
+}

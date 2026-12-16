@@ -1,0 +1,40 @@
+{
+  "phase": "Phase 13C-2 - Wazuh Alert Ingestion Hardening",
+  "verdict": "PASS",
+  "modified_files": [
+    "backend/services/wazuh_service.py",
+    "backend/services/event_persistence.py",
+    "backend/agents/monitoring_agent.py",
+    "backend/api/events.py"
+  ],
+  "created_files": [
+    "backend/tests/test_wazuh_hardening.py"
+  ],
+  "implemented_endpoints": [
+    "POST /api/events/wazuh/upload",
+    "POST /api/events/wazuh/fetch"
+  ],
+  "controls_verified": {
+    "wazuh_indexer_search_endpoint": true,
+    "tls_verify_enabled_by_default": true,
+    "ca_bundle_supported": true,
+    "search_after_pagination_and_duplicate_page_guard": true,
+    "offline_ndjson_malformed_line_isolation": true,
+    "exact_ndjson_line_numbers": true,
+    "no_fabricated_ports_or_ml_features": true,
+    "wazuh_uid_isolates_agents_and_rules": true,
+    "rbac_enforced_for_upload_and_fetch": true,
+    "ground_truth_label_always_null": true,
+    "ml_low_coverage_warning_preserved": true,
+    "credentials_redacted_in_errors": true
+  },
+  "live_wazuh_tested": false,
+  "pytest_suite": {
+    "command": "pytest -v",
+    "total": 62,
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 131.40
+  }
+}

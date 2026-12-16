@@ -1,0 +1,65 @@
+{
+  "phase": "Phase 12E - Live NetworkEvent Temporal Data Feasibility Audit",
+  "decision": "C",
+  "decision_label": "Current NetworkEvent data is insufficient (B: feasible only after collecting multi-day timestamped telemetry with ground-truth labels).",
+  "database_aggregate_stats": {
+    "total_events": 503,
+    "earliest_event_timestamp": "2026-12-04 12:04:53.677986+05:30",
+    "latest_event_timestamp": "2026-12-04 19:40:52.377575+05:30",
+    "earliest_created_at": "2026-12-04 12:04:54.272217+05:30",
+    "latest_created_at": "2026-12-04 19:40:52.392329+05:30",
+    "distinct_utc_days": 1,
+    "null_counts": {
+      "source_ip": 0,
+      "destination_ip": 0,
+      "source_port": 503,
+      "destination_port": 0,
+      "protocol": 0,
+      "event_timestamp": 0
+    },
+    "distinct_counts": {
+      "source_ip": 52,
+      "destination_ip": 2,
+      "source_port": 0,
+      "destination_port": 75,
+      "event_uid": 503
+    },
+    "source_types": {"api": 102, "csv": 401},
+    "protocols": {"TCP": 503},
+    "statuses": {"ingested": 451, "processed": 52},
+    "duplicate_event_uid_groups": 0,
+    "duplicate_5tuple_timestamp_groups": 0,
+    "events_per_hour_utc": [
+      {"hour_utc": "2026-12-04 06:00:00", "count": 201},
+      {"hour_utc": "2026-12-04 07:00:00", "count": 200},
+      {"hour_utc": "2026-12-04 14:00:00", "count": 102}
+    ],
+    "events_per_minute_utc": {"min": 1, "max": 200, "avg": 125.75},
+    "abs_event_timestamp_minus_created_at_seconds": {
+      "min": 0.001173,
+      "median": 0.206226,
+      "max": 2.164266
+    },
+    "detection_results_total": 52,
+    "detection_predicted_labels": {
+      "BENIGN": 38,
+      "DDoS": 9,
+      "SSH-Patator": 3,
+      "Web Attack - Brute Force": 2
+    },
+    "ground_truth_labels_present": false,
+    "raw_feature_key_count_distribution": {"78": 503},
+    "rows_with_packet_features": 503
+  },
+  "temporal_window_support": {
+    "windows_evaluated_minutes": [1, 5, 15, 60],
+    "schema_supports_causal_windows": true,
+    "actual_stored_data_supports_meaningful_windows": false,
+    "reasons": [
+      "401 of 503 events are CSV-ingested rows whose timestamps were generated at ingestion time (median delta 0.206s from created_at), not real network occurrence times.",
+      "Only 1 UTC day of bursty test/demo ingestion exists (2026-12-04).",
+      "source_port is NULL in 503/503 rows and destination_ip has only 2 distinct values.",
+      "Zero ground-truth labels exist (only 52 model-predicted DetectionResult rows)."
+    ]
+  }
+}

@@ -1,0 +1,579 @@
+{
+  "reconstruction_verification": {
+    "verified": true,
+    "train_rows_reconstructed": 160000,
+    "unique_train_hashes": 160000,
+    "test_rows_reconstructed": 40000,
+    "unique_test_hashes": 40000,
+    "holdout_accuracy_match": 0.9984,
+    "holdout_macro_f1_match": 0.896985
+  },
+  "days": {
+    "Monday": {
+      "raw_rows": 529918,
+      "exact_duplicates_within_day_removed": 26935,
+      "unique_day_rows": 502983,
+      "excluded_exact_train_matches": 31836,
+      "retained_holdout_test_matches": 8007,
+      "evaluated_rows": 471147,
+      "accuracy": 0.999741,
+      "weighted_f1": 0.999871,
+      "macro_f1_present_gt_classes": 0.999871,
+      "binary_malicious_recall": null,
+      "false_positive_rate": 0.000259,
+      "false_negative_rate": null,
+      "binary_counts": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 122,
+        "tn": 471025
+      },
+      "present_labels": [
+        "BENIGN",
+        "Bot",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS slowloris",
+        "PortScan",
+        "Web Attack - Brute Force",
+        "Web Attack - Sql Injection"
+      ],
+      "per_class_metrics": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.999741,
+          "f1": 0.999871,
+          "support": 471147
+        },
+        "Bot": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DDoS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS GoldenEye": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Hulk": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS slowloris": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "PortScan": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "Web Attack - Brute Force": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "confusion_matrix": [
+        [
+          471025,
+          13,
+          20,
+          10,
+          61,
+          10,
+          1,
+          2,
+          1,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "Tuesday": {
+      "raw_rows": 445909,
+      "exact_duplicates_within_day_removed": 24065,
+      "unique_day_rows": 421844,
+      "excluded_exact_train_matches": 26751,
+      "retained_holdout_test_matches": 6663,
+      "evaluated_rows": 395093,
+      "accuracy": 0.999752,
+      "weighted_f1": 0.999833,
+      "macro_f1_present_gt_classes": 0.998492,
+      "binary_malicious_recall": 0.99615,
+      "false_positive_rate": 0.00016,
+      "false_negative_rate": 0.00385,
+      "binary_counts": {
+        "tp": 8539,
+        "fn": 33,
+        "fp": 62,
+        "tn": 386459
+      },
+      "present_labels": [
+        "BENIGN",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS slowloris",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Web Attack - Brute Force"
+      ],
+      "per_class_metrics": {
+        "BENIGN": {
+          "precision": 0.999915,
+          "recall": 0.99984,
+          "f1": 0.999877,
+          "support": 386521
+        },
+        "DoS GoldenEye": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Hulk": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS slowloris": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 0.995861,
+          "f1": 0.997926,
+          "support": 5557
+        },
+        "SSH-Patator": {
+          "precision": 0.999667,
+          "recall": 0.995688,
+          "f1": 0.997674,
+          "support": 3015
+        },
+        "Web Attack - Brute Force": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "confusion_matrix": [
+        [
+          386459,
+          8,
+          43,
+          10,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          20,
+          0,
+          0,
+          0,
+          2,
+          5534,
+          0,
+          1
+        ],
+        [
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3002,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "Friday-PortScan": {
+      "raw_rows": 286467,
+      "exact_duplicates_within_day_removed": 72353,
+      "unique_day_rows": 214114,
+      "excluded_exact_train_matches": 13604,
+      "retained_holdout_test_matches": 3366,
+      "evaluated_rows": 200510,
+      "accuracy": 0.998808,
+      "weighted_f1": 0.999331,
+      "macro_f1_present_gt_classes": 0.99935,
+      "binary_malicious_recall": 0.999659,
+      "false_positive_rate": 0.001291,
+      "false_negative_rate": 0.000341,
+      "binary_counts": {
+        "tp": 85036,
+        "fn": 29,
+        "fp": 149,
+        "tn": 115296
+      },
+      "present_labels": [
+        "BENIGN",
+        "Bot",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "PortScan",
+        "Web Attack - Brute Force",
+        "Web Attack - Sql Injection"
+      ],
+      "per_class_metrics": {
+        "BENIGN": {
+          "precision": 0.999749,
+          "recall": 0.998709,
+          "f1": 0.999229,
+          "support": 115445
+        },
+        "Bot": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DDoS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS GoldenEye": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Hulk": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "PortScan": {
+          "precision": 1.0,
+          "recall": 0.998942,
+          "f1": 0.999471,
+          "support": 85065
+        },
+        "Web Attack - Brute Force": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "confusion_matrix": [
+        [
+          115296,
+          125,
+          2,
+          1,
+          13,
+          4,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          29,
+          0,
+          0,
+          0,
+          55,
+          1,
+          84975,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

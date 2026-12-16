@@ -1,0 +1,43 @@
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datasets & Trained Models (keep directory structure via .gitkeep, exclude large binaries/CSVs)
+backend/dataset/*.csv
+backend/dataset/*.parquet
+backend/dataset/*.json
+backend/trained_models/*.joblib
+backend/trained_models/*.pkl
+backend/trained_models/*.json
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep the verified active model; exclude experiment models
+backend/trained_models/experiments/
+!backend/trained_models/active_model.joblib
