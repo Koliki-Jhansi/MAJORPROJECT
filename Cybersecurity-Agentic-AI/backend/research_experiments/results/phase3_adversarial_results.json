@@ -1,0 +1,405 @@
+{
+  "elapsed_s": 103.33,
+  "active_model_sha256_before": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "active_model_sha256_after": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "experimental_adv_model_path": "C:\\Users\\kolik\\OneDrive\\Documents\\Major\\Cybersecurity-Agentic-AI\\backend\\research_experiments\\artifacts\\adv_augmented_xgb_experimental.joblib",
+  "eval_rows": 2500,
+  "results": {
+    "all_mutable_flow_features": {
+      "0.05": {
+        "mean_l2_magnitude": 0.050399,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.9004,
+          "accuracy_drop": 0.0988,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.30797,
+          "macro_f1_drop": 0.591886,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 185,
+          "evasion_success_rate": 0.435294,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9984,
+          "accuracy_drop": 0.0,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.842678,
+          "macro_f1_drop": 0.033125,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 1,
+          "evasion_success_rate": 0.002358,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Init_Win_bytes_forward",
+            "mean_abs_scaled_delta": 0.0105
+          },
+          {
+            "feature": "Down/Up Ratio",
+            "mean_abs_scaled_delta": 0.01
+          },
+          {
+            "feature": "Min Packet Length",
+            "mean_abs_scaled_delta": 0.0091
+          },
+          {
+            "feature": "Bwd Packet Length Min",
+            "mean_abs_scaled_delta": 0.0091
+          },
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0086
+          }
+        ]
+      },
+      "0.15": {
+        "mean_l2_magnitude": 0.143323,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.8508,
+          "accuracy_drop": 0.1484,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.19215,
+          "macro_f1_drop": 0.707706,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 193,
+          "evasion_success_rate": 0.454118,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9988,
+          "accuracy_drop": -0.0004,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.878427,
+          "macro_f1_drop": -0.002624,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 0,
+          "evasion_success_rate": 0.0,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0268
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0263
+          },
+          {
+            "feature": "Avg Bwd Segment Size",
+            "mean_abs_scaled_delta": 0.0258
+          },
+          {
+            "feature": "Bwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0258
+          },
+          {
+            "feature": "Packet Length Std",
+            "mean_abs_scaled_delta": 0.024
+          }
+        ]
+      },
+      "0.3": {
+        "mean_l2_magnitude": 0.282709,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.8496,
+          "accuracy_drop": 0.1496,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.191044,
+          "macro_f1_drop": 0.708812,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 165,
+          "evasion_success_rate": 0.388235,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9964,
+          "accuracy_drop": 0.002,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.911625,
+          "macro_f1_drop": -0.035821,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 0,
+          "evasion_success_rate": 0.0,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0533
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0522
+          },
+          {
+            "feature": "Avg Bwd Segment Size",
+            "mean_abs_scaled_delta": 0.0512
+          },
+          {
+            "feature": "Bwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0512
+          },
+          {
+            "feature": "Packet Length Std",
+            "mean_abs_scaled_delta": 0.0476
+          }
+        ]
+      },
+      "0.5": {
+        "mean_l2_magnitude": 0.468557,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.848,
+          "accuracy_drop": 0.1512,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.168188,
+          "macro_f1_drop": 0.731668,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 228,
+          "evasion_success_rate": 0.536471,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9612,
+          "accuracy_drop": 0.0372,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.687771,
+          "macro_f1_drop": 0.188032,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 8,
+          "evasion_success_rate": 0.018868,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0887
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.087
+          },
+          {
+            "feature": "Avg Bwd Segment Size",
+            "mean_abs_scaled_delta": 0.0853
+          },
+          {
+            "feature": "Bwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0853
+          },
+          {
+            "feature": "Packet Length Std",
+            "mean_abs_scaled_delta": 0.0792
+          }
+        ]
+      }
+    },
+    "timing_and_packet_size_only": {
+      "0.05": {
+        "mean_l2_magnitude": 0.030694,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.9916,
+          "accuracy_drop": 0.0076,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.932936,
+          "macro_f1_drop": -0.03308,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 19,
+          "evasion_success_rate": 0.044706,
+          "perturbed_benign_fpr": 0.000482
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9968,
+          "accuracy_drop": 0.0016,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.827488,
+          "macro_f1_drop": 0.048315,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 3,
+          "evasion_success_rate": 0.007075,
+          "perturbed_benign_fpr": 0.000964
+        },
+        "top_flip_features": [
+          {
+            "feature": "Init_Win_bytes_forward",
+            "mean_abs_scaled_delta": 0.0078
+          },
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.006
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0058
+          },
+          {
+            "feature": "Flow Duration",
+            "mean_abs_scaled_delta": 0.0052
+          },
+          {
+            "feature": "Fwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0051
+          }
+        ]
+      },
+      "0.15": {
+        "mean_l2_magnitude": 0.084209,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.9584,
+          "accuracy_drop": 0.0408,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.842542,
+          "macro_f1_drop": 0.057313,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 103,
+          "evasion_success_rate": 0.242353,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9964,
+          "accuracy_drop": 0.002,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.912466,
+          "macro_f1_drop": -0.036662,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 6,
+          "evasion_success_rate": 0.014151,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Init_Win_bytes_forward",
+            "mean_abs_scaled_delta": 0.0428
+          },
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0184
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0178
+          },
+          {
+            "feature": "Fwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0175
+          },
+          {
+            "feature": "Flow Duration",
+            "mean_abs_scaled_delta": 0.017
+          }
+        ]
+      },
+      "0.3": {
+        "mean_l2_magnitude": 0.164482,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.9568,
+          "accuracy_drop": 0.0424,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.801335,
+          "macro_f1_drop": 0.098521,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 108,
+          "evasion_success_rate": 0.254118,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.984,
+          "accuracy_drop": 0.0144,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.8997,
+          "macro_f1_drop": -0.023897,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 37,
+          "evasion_success_rate": 0.087264,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Init_Win_bytes_forward",
+            "mean_abs_scaled_delta": 0.0882
+          },
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0369
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0356
+          },
+          {
+            "feature": "Fwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.035
+          },
+          {
+            "feature": "Flow Duration",
+            "mean_abs_scaled_delta": 0.0337
+          }
+        ]
+      },
+      "0.5": {
+        "mean_l2_magnitude": 0.271512,
+        "active_model": {
+          "clean_accuracy": 0.9992,
+          "perturbed_accuracy": 0.9564,
+          "accuracy_drop": 0.0428,
+          "clean_macro_f1": 0.899856,
+          "perturbed_macro_f1": 0.799816,
+          "macro_f1_drop": 0.10004,
+          "malicious_detected_clean": 425,
+          "evaded_to_benign": 109,
+          "evasion_success_rate": 0.256471,
+          "perturbed_benign_fpr": 0.0
+        },
+        "adv_augmented_experimental": {
+          "clean_accuracy": 0.9984,
+          "perturbed_accuracy": 0.9672,
+          "accuracy_drop": 0.0312,
+          "clean_macro_f1": 0.875804,
+          "perturbed_macro_f1": 0.757928,
+          "macro_f1_drop": 0.117875,
+          "malicious_detected_clean": 424,
+          "evaded_to_benign": 78,
+          "evasion_success_rate": 0.183962,
+          "perturbed_benign_fpr": 0.0
+        },
+        "top_flip_features": [
+          {
+            "feature": "Init_Win_bytes_forward",
+            "mean_abs_scaled_delta": 0.1464
+          },
+          {
+            "feature": "Average Packet Size",
+            "mean_abs_scaled_delta": 0.0611
+          },
+          {
+            "feature": "Packet Length Mean",
+            "mean_abs_scaled_delta": 0.0589
+          },
+          {
+            "feature": "Fwd Packet Length Mean",
+            "mean_abs_scaled_delta": 0.058
+          },
+          {
+            "feature": "Flow Duration",
+            "mean_abs_scaled_delta": 0.0558
+          }
+        ]
+      }
+    }
+  }
+}

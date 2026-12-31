@@ -24,6 +24,7 @@ from database.models import (
     User,
 )
 from ml.feature_mapper import normalize_and_derive_features
+from ml.nlp_classifier import analyze_incident_description, load_nlp_bundle
 from ml.predict import get_latest_evaluation_summary, load_trained_bundle, predict_event
 from ml.prepare_dataset import PreparationInProgressError, prepare_cicids_dataset
 from ml.preprocessing import inspect_csv_file
@@ -966,3 +967,27 @@ async def post_manual_csv_response_guide(
         protocol=proto,
         destination_port=dst_port,
     )
+
+
+class AnalyzeTextRequest(BaseModel):
+    """Free-text incident description for the separate NLP text classifier."""
+
+    description: str = Field(default="", max_length=5000)
+
+
+@router.post("/analyze-text")
+def analyze_incident_text(
+    payload: AnalyzeTextRequest,
+    _current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Classify a free-text incident description using the separate TF-IDF + LogisticRegression NLP model."""
+    return analyze_incident_description(payload.description)
+
+
+@router.get("/nlp-evaluation")
+def get_nlp_model_evaluation(
+    _current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Return held-out evaluation metrics and limitations for the separate NLP text classifier."""
+    bundle = load_nlp_bundle()
+    return bundle["evaluation"]

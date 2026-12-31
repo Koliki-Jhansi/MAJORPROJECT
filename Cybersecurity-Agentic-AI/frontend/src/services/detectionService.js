@@ -78,6 +78,13 @@ export async function uploadManualCsvForResponseGuide(file) {
   return data;
 }
 
+export async function analyzeIncidentText(description) {
+  const { data } = await apiClient.post('/api/ml/analyze-text', {
+    description: String(description || ''),
+  });
+  return data;
+}
+
 export async function fetchEventsWithDetections({ limit = MAX_EVENT_PAGE_LIMIT, offset = 0 } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || MAX_EVENT_PAGE_LIMIT, 1), MAX_EVENT_PAGE_LIMIT);
   const safeOffset = Math.max(Number(offset) || 0, 0);

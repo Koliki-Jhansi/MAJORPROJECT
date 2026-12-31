@@ -41,3 +41,6 @@ Thumbs.db
 # Keep the verified active model; exclude experiment models
 backend/trained_models/experiments/
 !backend/trained_models/active_model.joblib
+backend/research_experiments/artifacts/*.joblib
+backend/research_experiments/*/models/*.joblib
+*.bak

@@ -1,0 +1,533 @@
+{
+  "elapsed_s": 1241.08,
+  "tuesday_audit": {
+    "total_rows": 445909,
+    "class_counts": {
+      "BENIGN": 432074,
+      "FTP-Patator": 7938,
+      "SSH-Patator": 5897
+    },
+    "nan_cells_raw": 201,
+    "inf_cells_raw": 327,
+    "exact_77feat_duplicates_total": 24089,
+    "distinct_flows": {
+      "BENIGN": 412668,
+      "FTP-Patator": 5933,
+      "SSH-Patator": 3219
+    },
+    "exact_patator_vs_benign_feature_overlaps": {
+      "FTP-Patator_matching_BENIGN": 0,
+      "SSH-Patator_matching_BENIGN": 0
+    }
+  },
+  "top15_distinguishing_features_train_only": [
+    {
+      "feature": "SYN Flag Count",
+      "anova_f_score": 9123.69,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 0.0534,
+      "patator_mean": 0.2854
+    },
+    {
+      "feature": "Fwd PSH Flags",
+      "anova_f_score": 9123.69,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 0.0534,
+      "patator_mean": 0.2854
+    },
+    {
+      "feature": "Min Packet Length",
+      "anova_f_score": 5968.04,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 20.5866,
+      "patator_mean": 0.0
+    },
+    {
+      "feature": "Bwd Packet Length Min",
+      "anova_f_score": 4760.72,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 51.9306,
+      "patator_mean": 0.0
+    },
+    {
+      "feature": "PSH Flag Count",
+      "anova_f_score": 3667.29,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 0.2336,
+      "patator_mean": 0.4997
+    },
+    {
+      "feature": "Fwd Packet Length Min",
+      "anova_f_score": 2897.32,
+      "benign_median": 0.0,
+      "patator_median": 0.0,
+      "benign_mean": 21.2407,
+      "patator_mean": 0.0169
+    },
+    {
+      "feature": "Average Packet Size",
+      "anova_f_score": 2379.92,
+      "benign_median": 75.1,
+      "patator_median": 12.1667,
+      "benign_mean": 124.2689,
+      "patator_mean": 25.5846
+    },
+    {
+      "feature": "Avg Bwd Segment Size",
+      "anova_f_score": 2289.05,
+      "benign_median": 81.0,
+      "patator_median": 0.0,
+      "benign_mean": 175.0395,
+      "patator_mean": 21.7834
+    },
+    {
+      "feature": "Bwd Packet Length Mean",
+      "anova_f_score": 2289.05,
+      "benign_median": 81.0,
+      "patator_median": 0.0,
+      "benign_mean": 175.0395,
+      "patator_mean": 21.7834
+    },
+    {
+      "feature": "Init_Win_bytes_forward",
+      "anova_f_score": 2220.01,
+      "benign_median": 61.0,
+      "patator_median": 259.0,
+      "benign_mean": 7156.2617,
+      "patator_mean": 14713.4102
+    },
+    {
+      "feature": "ACK Flag Count",
+      "anova_f_score": 2105.67,
+      "benign_median": 0.0,
+      "patator_median": 1.0,
+      "benign_mean": 0.2856,
+      "patator_mean": 0.5003
+    },
+    {
+      "feature": "Destination Port",
+      "anova_f_score": 2069.1,
+      "benign_median": 80.0,
+      "patator_median": 21.0,
+      "benign_mean": 9184.6602,
+      "patator_mean": 21.4323
+    },
+    {
+      "feature": "act_data_pkt_fwd",
+      "anova_f_score": 2058.83,
+      "benign_median": 1.0,
+      "patator_median": 0.0,
+      "benign_mean": 1.9912,
+      "patator_mean": 5.0847
+    },
+    {
+      "feature": "Packet Length Mean",
+      "anova_f_score": 1923.26,
+      "benign_median": 59.6,
+      "patator_median": 9.3333,
+      "benign_mean": 110.2616,
+      "patator_mean": 24.1755
+    },
+    {
+      "feature": "Packet Length Std",
+      "anova_f_score": 1233.07,
+      "benign_median": 27.7128,
+      "patator_median": 8.0829,
+      "benign_mean": 137.9354,
+      "patator_mean": 45.9256
+    }
+  ],
+  "top30_selected_features": [
+    "SYN Flag Count",
+    "Fwd PSH Flags",
+    "Min Packet Length",
+    "Bwd Packet Length Min",
+    "PSH Flag Count",
+    "Fwd Packet Length Min",
+    "Average Packet Size",
+    "Avg Bwd Segment Size",
+    "Bwd Packet Length Mean",
+    "Init_Win_bytes_forward",
+    "ACK Flag Count",
+    "Destination Port",
+    "act_data_pkt_fwd",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "URG Flag Count",
+    "Packet Length Variance",
+    "Init_Win_bytes_backward",
+    "Bwd Packet Length Std",
+    "Idle Max",
+    "Idle Mean",
+    "Max Packet Length",
+    "Idle Min",
+    "Bwd Packet Length Max",
+    "Fwd IAT Total",
+    "Fwd Packet Length Mean",
+    "Avg Fwd Segment Size",
+    "Flow Duration",
+    "Flow IAT Max",
+    "Fwd IAT Max"
+  ],
+  "untouched_tuesday_test_comparison": {
+    "active_model": {
+      "total_rows": 133773,
+      "accuracy": 0.999387,
+      "benign_total": 129623,
+      "benign_fp": 25,
+      "benign_fpr": 0.000193,
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.9996,
+          "recall": 0.9998,
+          "f1": 0.9997,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 0.9782,
+          "f1": 0.989,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 0.9994,
+          "recall": 0.9972,
+          "f1": 0.9983,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129598,
+          0,
+          1,
+          24
+        ],
+        [
+          51,
+          2329,
+          0,
+          1
+        ],
+        [
+          5,
+          0,
+          1764,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "cand_1_mild_reg": {
+      "total_rows": 133773,
+      "accuracy": 0.999753,
+      "benign_total": 129623,
+      "benign_fp": 26,
+      "benign_fpr": 0.000201,
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.9999,
+          "recall": 0.9998,
+          "f1": 0.9999,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 0.9987,
+          "f1": 0.9994,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 0.9994,
+          "recall": 0.9977,
+          "f1": 0.9986,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129597,
+          0,
+          1,
+          25
+        ],
+        [
+          3,
+          2378,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          1765,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "unseen_tuesday_no_patator_in_train": {
+      "total_rows": 133773,
+      "accuracy": 0.966481,
+      "benign_total": 129623,
+      "benign_fp": 334,
+      "benign_fpr": 0.002577,
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.9689,
+          "recall": 0.9974,
+          "f1": 0.983,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129289,
+          0,
+          0,
+          334
+        ],
+        [
+          2381,
+          0,
+          0,
+          0
+        ],
+        [
+          1764,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "alt1_plus_tuesday_train_unweighted": {
+      "total_rows": 133773,
+      "accuracy": 0.999694,
+      "benign_total": 129623,
+      "benign_fp": 40,
+      "benign_fpr": 0.000309,
+      "per_class": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.9997,
+          "f1": 0.9998,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 1.0,
+          "recall": 0.9994,
+          "f1": 0.9997,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129583,
+          0,
+          0,
+          40
+        ],
+        [
+          0,
+          2381,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1768,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "alt2_plus_tuesday_train_mild_weight_cap3": {
+      "total_rows": 133773,
+      "accuracy": 0.999701,
+      "benign_total": 129623,
+      "benign_fp": 40,
+      "benign_fpr": 0.000309,
+      "per_class": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.9997,
+          "f1": 0.9998,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 0.9992,
+          "recall": 1.0,
+          "f1": 0.9996,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 0.9994,
+          "recall": 1.0,
+          "f1": 0.9997,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129583,
+          2,
+          1,
+          37
+        ],
+        [
+          0,
+          2381,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1769,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "alt3_plus_tuesday_train_top30_features": {
+      "total_rows": 133773,
+      "accuracy": 0.999178,
+      "benign_total": 129623,
+      "benign_fp": 109,
+      "benign_fpr": 0.000841,
+      "per_class": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.9992,
+          "f1": 0.9996,
+          "support": 129623
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 0.9996,
+          "f1": 0.9998,
+          "support": 2381
+        },
+        "SSH-Patator": {
+          "precision": 0.9994,
+          "recall": 1.0,
+          "f1": 0.9997,
+          "support": 1769
+        }
+      },
+      "confusion_matrix_labels": [
+        "BENIGN",
+        "FTP-Patator",
+        "SSH-Patator",
+        "Other_Attack"
+      ],
+      "confusion_matrix": [
+        [
+          129514,
+          0,
+          1,
+          108
+        ],
+        [
+          1,
+          2380,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1769,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

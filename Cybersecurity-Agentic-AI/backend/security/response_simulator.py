@@ -18,6 +18,7 @@ def execute_simulated_response(
         return {
             "executed": False,
             "execution_status": "skipped",
+            "lifecycle_state": "rejected_by_policy",
             "simulation_mode": decision.simulation_mode,
             "is_actual_containment": False,
             "host_firewall_modified": False,
@@ -28,6 +29,8 @@ def execute_simulated_response(
             "outcome_summary": "No action executed because policy guardrails blocked the request.",
             "simulated_command": None,
             "verification": {
+                "verification_outcome": "verification_blocked",
+                "attack_stopped": False,
                 "simulation_mode_enforced": True,
                 "os_firewall_untouched": True,
                 "policy_allowlist_checked": True,
@@ -41,6 +44,7 @@ def execute_simulated_response(
         return {
             "executed": False,
             "execution_status": "pending",
+            "lifecycle_state": "pending",
             "simulation_mode": decision.simulation_mode,
             "is_actual_containment": False,
             "host_firewall_modified": False,
@@ -51,6 +55,8 @@ def execute_simulated_response(
             "outcome_summary": "Action queued for authorized human approval; no simulated or live containment executed.",
             "simulated_command": None,
             "verification": {
+                "verification_outcome": "verification_pending",
+                "attack_stopped": False,
                 "simulation_mode_enforced": True,
                 "os_firewall_untouched": True,
                 "policy_allowlist_checked": True,
@@ -61,13 +67,15 @@ def execute_simulated_response(
         }
 
     verification = {
+        "verification_outcome": "verified_simulation",
+        "attack_stopped": False,
         "simulation_mode_enforced": True,
         "os_firewall_untouched": True,
         "policy_allowlist_checked": True,
         "human_approval_verified": bool(approved) if decision.requires_approval else True,
         "verified_at": now_iso,
         "verification_summary": (
-            "Verified simulation-only execution: command recorded for audit/research without modifying OS firewall or network routing."
+            "Verified simulation-only execution: command recorded for audit/research without modifying OS firewall or network routing. Does not claim attack was stopped."
         ),
     }
 
@@ -76,6 +84,7 @@ def execute_simulated_response(
         return {
             "executed": True,
             "execution_status": "simulated",
+            "lifecycle_state": "simulated_success",
             "simulation_mode": True,
             "is_actual_containment": False,
             "host_firewall_modified": False,
@@ -94,6 +103,7 @@ def execute_simulated_response(
         return {
             "executed": True,
             "execution_status": "simulated",
+            "lifecycle_state": "simulated_success",
             "simulation_mode": True,
             "is_actual_containment": False,
             "host_firewall_modified": False,
@@ -111,6 +121,7 @@ def execute_simulated_response(
     return {
         "executed": True,
         "execution_status": "simulated",
+        "lifecycle_state": "simulated_success",
         "simulation_mode": True,
         "is_actual_containment": False,
         "host_firewall_modified": False,

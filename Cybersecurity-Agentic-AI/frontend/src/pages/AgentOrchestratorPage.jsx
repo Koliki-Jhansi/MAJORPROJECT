@@ -1,14 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  MinusCircle,
-  RefreshCw,
-  Search,
-  XCircle,
-} from 'lucide-react';
 import { extractApiError } from '../services/apiClient';
 import {
   fetchEventAgentExecution,
@@ -22,13 +12,6 @@ function agentStatusBadgeClass(status) {
   if (s === 'executed') return 'badge-success';
   if (s === 'failed') return 'badge-danger';
   return 'badge-muted';
-}
-
-function AgentStatusIcon({ status }) {
-  const s = (status || '').toLowerCase();
-  if (s === 'executed') return <CheckCircle2 size={16} style={{ color: '#22c55e' }} />;
-  if (s === 'failed') return <XCircle size={16} style={{ color: '#ef4444' }} />;
-  return <MinusCircle size={16} style={{ color: '#94a3b8' }} />;
 }
 
 function severityBadgeClass(severity) {
@@ -114,7 +97,6 @@ export default function AgentOrchestratorPage() {
             onClick={() => loadEvents(offset)}
             disabled={loadingEvents}
           >
-            <RefreshCw size={15} className={loadingEvents ? 'spin' : ''} />
             <span>Refresh</span>
           </button>
         ) : (
@@ -126,7 +108,6 @@ export default function AgentOrchestratorPage() {
               setExecutionError('');
             }}
           >
-            <ArrowLeft size={15} />
             <span>Back to Events</span>
           </button>
         )}
@@ -141,25 +122,22 @@ export default function AgentOrchestratorPage() {
 
           {eventsError ? (
             <div className="alert alert-error" role="alert" style={{ marginTop: 12 }}>
-              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
               <span>{eventsError}</span>
             </div>
           ) : null}
 
           <div className="filter-bar" style={{ marginTop: 12 }}>
-            <div className="search-input-wrap">
-              <Search size={15} />
-              <input
-                type="text"
-                className="form-input search-input"
-                placeholder="Search Event ID, Event UID, or Attack Type..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setOffset(0);
-                }}
-              />
-            </div>
+            <input
+              type="text"
+              className="form-input"
+              style={{ maxWidth: 340 }}
+              placeholder="Search Event ID, Event UID, or Attack Type..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setOffset(0);
+              }}
+            />
 
             <select
               className="form-select filter-select"
@@ -238,7 +216,6 @@ export default function AgentOrchestratorPage() {
                             className="btn btn-primary btn-sm"
                             onClick={() => handleViewExecution(evt.event_id)}
                           >
-                            <Eye size={14} />
                             <span>View Execution</span>
                           </button>
                         </td>
@@ -285,7 +262,6 @@ export default function AgentOrchestratorPage() {
 
       {executionError ? (
         <div className="alert alert-error" role="alert">
-          <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>{executionError}</span>
         </div>
       ) : null}
@@ -323,7 +299,6 @@ export default function AgentOrchestratorPage() {
 
           {selectedExecution.is_malicious === false ? (
             <div className="alert alert-success" role="status" style={{ marginBottom: 16 }}>
-              <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 1 }} />
               <span>
                 This event was classified as normal traffic, so the downstream agents were not
                 required.
@@ -358,7 +333,6 @@ export default function AgentOrchestratorPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span className="badge badge-muted">{agent.step}</span>
-                    <AgentStatusIcon status={agent.execution_status} />
                     <strong style={{ fontSize: '1rem' }}>{agent.agent_name}</strong>
                   </div>
                   <span className={`badge ${agentStatusBadgeClass(agent.execution_status)}`}>

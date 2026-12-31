@@ -168,3 +168,86 @@ def login_user(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenRes
 def get_me(current_user: User = Depends(get_current_user)) -> UserResponse:
     """Return the authenticated user's profile."""
     return UserResponse.model_validate(current_user)
+
+
+def _require_admin_user(current_user: User = Depends(get_current_user)) -> User:
+    """Enforce administrator role for user-management endpoints."""
+    if (current_user.role or "").strip().lower() != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator privileges are required to manage user accounts.",
+        )
+    return current_user
+
+
+class UserAccessUpdateRequest(BaseModel):
+    """Administrator payload for updating a user's role or active status."""
+
+    role: Literal["analyst", "admin"] | None = None
+    is_active: bool | None = None
+
+
+@router.get("/users", response_model=list[UserResponse])
+def list_users(
+    db: Session = Depends(get_db),
+    _admin_user: User = Depends(_require_admin_user),
+) -> list[UserResponse]:
+    """List registered SOC user accounts without exposing password hashes (admin only)."""
+    users = db.query(User).order_by(User.id.asc()).all()
+    return [UserResponse.model_validate(u) for u in users]
+
+
+@router.patch("/users/{user_id}", response_model=UserResponse)
+def update_user_access(
+    user_id: int,
+    payload: UserAccessUpdateRequest,
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(_require_admin_user),
+) -> UserResponse:
+    """Update a user's role or active status safely (admin only)."""
+    if payload.role is None and payload.is_active is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide at least one field ('role' or 'is_active') to update.",
+        )
+
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    if target.id == admin_user.id:
+        if payload.role is not None and payload.role != "admin":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Administrators cannot demote their own account.",
+            )
+        if payload.is_active is False:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Administrators cannot disable their own account.",
+            )
+
+    if payload.role is not None:
+        target.role = payload.role
+    if payload.is_active is not None:
+        target.is_active = payload.is_active
+
+    try:
+        db.commit()
+        db.refresh(target)
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.error("Failed updating user_id=%s: %s", user_id, sanitize_exception(exc))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update user account.",
+        ) from exc
+
+    logger.info(
+        "Admin user_id=%s updated target user_id=%s (role=%s, is_active=%s)",
+        admin_user.id,
+        target.id,
+        target.role,
+        target.is_active,
+    )
+    return UserResponse.model_validate(target)

@@ -1,0 +1,338 @@
+[
+  {
+    "text": "Ongoing SQL injection against our production database server!",
+    "lang": "en",
+    "type": "SQL Injection",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "My laptop has ransomware malware encrypting confidential files right now!",
+    "lang": "en",
+    "type": "Malware Suspicion",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Our public website is currently down under a massive DDoS traffic flood from 8.8.8.8!",
+    "lang": "en",
+    "type": "DDoS",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Received a fake email phishing link targeting our login portal.",
+    "lang": "en",
+    "type": "Phishing",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Attackers are running XSS malicious script payloads on our web application.",
+    "lang": "en",
+    "type": "XSS",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Unauthorized lateral movement infiltration detected on our internal network server!",
+    "lang": "en",
+    "type": "Infiltration",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Someone logged into my email from an unknown location.",
+    "lang": "en",
+    "type": "Suspicious Login",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Repeated failed login brute force attempts against an employee account.",
+    "lang": "en",
+    "type": "Brute Force",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Detected port scan probing ports from 93.184.216.34.",
+    "lang": "en",
+    "type": "Port Scan",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "Employees are accessing approved company websites with valid login and normal traffic.",
+    "lang": "en",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "Students and faculty are using the university portal with valid credentials and normal traffic.",
+    "lang": "en",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "Something feels off with the system today.",
+    "lang": "en",
+    "type": "Uncertain",
+    "priority": "Medium",
+    "triage_state": "Unknown / Needs Triage"
+  },
+  {
+    "text": "మా ప్రొడక్షన్ డేటాబేస్ సర్వర్‌పై ప్రస్తుతం ఎస్‌క్యూఎల్ ఇంజెక్షన్ దాడి జరుగుతోంది (SQL injection ongoing)!",
+    "lang": "te",
+    "type": "SQL Injection",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "మా కంపెనీ వెబ్‌సైట్‌పై అధిక ట్రాఫిక్ కారణంగా సర్వర్ డౌన్ అయింది (DDoS)!",
+    "lang": "te",
+    "type": "DDoS",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "నా ల్యాప్‌టాప్‌లో ర్యాన్సమ్‌వేర్ మాల్వేర్ ఉంది, ఫైల్స్ ఎన్‌క్రిప్ట్ అవుతున్నాయి (ransomware encrypted)!",
+    "lang": "te",
+    "type": "Malware Suspicion",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "మా లాగిన్ పోర్టల్ లక్ష్యంగా నకిలీ ఇమెయిల్ ఫిషింగ్ లింక్ వచ్చింది (login portal phishing).",
+    "lang": "te",
+    "type": "Phishing",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "వెబ్ అప్లికేషన్‌లో XSS స్క్రిప్ట్ ఇంజెక్షన్ జరుగుతోంది (web app script)!",
+    "lang": "te",
+    "type": "XSS",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "అంతర్గత నెట్‌వర్క్‌లో అనధికార యాక్సెస్ మరియు హ్యాక్ గుర్తించబడింది (internal network infiltration).",
+    "lang": "te",
+    "type": "Infiltration",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "తెలియని వ్యక్తి నా ఖాతాలోకి అనుమానాస్పద లాగిన్ చేసి పాస్‌వర్డ్ మార్చడానికి ప్రయత్నించాడు.",
+    "lang": "te",
+    "type": "Suspicious Login",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "విఫలమైన లాగిన్ ప్రయత్నాలు మరియు బ్రూట్ ఫోర్స్ దాడి జరుగుతోంది.",
+    "lang": "te",
+    "type": "Brute Force",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "8.8.8.8 నుండి పోర్ట్ స్కాన్ ప్రయత్నాలు కనిపించాయి.",
+    "lang": "te",
+    "type": "Port Scan",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "ఉద్యోగులు సరైన పాస్‌వర్డ్‌తో ఆమోదించబడిన కంపెనీ వెబ్‌సైట్‌ను సాధారణంగా ఉపయోగిస్తున్నారు (normal approved login).",
+    "lang": "te",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "సాధారణ నెట్‌వర్క్ ట్రాఫిక్ మరియు అధికారిత యాక్సెస్ (authorized normal traffic).",
+    "lang": "te",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "ఈరోజు ఏదో వింతగా అనిపిస్తోంది కానీ స్పష్టంగా తెలియదు.",
+    "lang": "te",
+    "type": "Uncertain",
+    "priority": "Medium",
+    "triage_state": "Unknown / Needs Triage"
+  },
+  {
+    "text": "हमारे प्रोडक्शन डेटाबेस सर्वर पर अभी एसक्यूएल इंजेक्शन हमला हो रहा है (production database ongoing)!",
+    "lang": "hi",
+    "type": "SQL Injection",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "अत्यधिक ट्रैफ़िक के कारण हमारी वेबसाइट बंद और सर्वर डाउन हो गया है (DDoS website unavailable)!",
+    "lang": "hi",
+    "type": "DDoS",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "मेरे लैपटॉप में रैनसमवेयर मैलवेयर है और फाइलें एन्क्रिप्ट हो रही हैं (ransomware encrypted)!",
+    "lang": "hi",
+    "type": "Malware Suspicion",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "हमारे लॉगिन पोर्टल को निशाना बनाकर नकली ईमेल फ़िशिंग लिंक भेजा गया है (login portal phishing)।",
+    "lang": "hi",
+    "type": "Phishing",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "वेब एप्लिकेशन पर XSS स्क्रिप्ट हमला हो रहा है (web app script)!",
+    "lang": "hi",
+    "type": "XSS",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "आंतरिक नेटवर्क पर अनधिकृत पहुंच और हैक का पता चला है (internal network infiltration)।",
+    "lang": "hi",
+    "type": "Infiltration",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "किसी अज्ञात व्यक्ति ने मेरे खाते में संदिग्ध लॉगिन किया और पासवर्ड बदलने की कोशिश की।",
+    "lang": "hi",
+    "type": "Suspicious Login",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "लगातार असफल लॉगिन प्रयास और ब्रूट फोर्स हमला हो रहा है।",
+    "lang": "hi",
+    "type": "Brute Force",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "93.184.216.34 से पोर्ट स्कैन देखा गया है।",
+    "lang": "hi",
+    "type": "Port Scan",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "कर्मचारी वैध पासवर्ड के साथ स्वीकृत कंपनी वेबसाइट का सामान्य उपयोग कर रहे हैं (approved normal login).",
+    "lang": "hi",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "सामान्य और अधिकृत नेटवर्क उपयोग (authorized normal traffic).",
+    "lang": "hi",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "आज सिस्टम थोड़ा अजीब लग रहा है।",
+    "lang": "hi",
+    "type": "Uncertain",
+    "priority": "Medium",
+    "triage_state": "Unknown / Needs Triage"
+  },
+  {
+    "text": "எங்கள் தயாரிப்பு தரவுத்தளம் சர்வரில் இப்போது எஸ்க்யூஎல் இன்ஜெக்ஷன் தாக்குதல் நடக்கிறது (production database ongoing)!",
+    "lang": "ta",
+    "type": "SQL Injection",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "அதிக போக்குவரத்து காரணமாக எங்கள் இணையதளம் செயல்படவில்லை மற்றும் சர்வர் முடங்கியது (DDoS)!",
+    "lang": "ta",
+    "type": "DDoS",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "என் கணினியில் ரான்சம்வேர் மால்வேர் உள்ளது மற்றும் கோப்புகள் பூட்டப்படுகின்றன (ransomware encrypted)!",
+    "lang": "ta",
+    "type": "Malware Suspicion",
+    "priority": "Critical",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "எங்கள் உள்நுழைவு பக்கத்தை குறிவைத்து போலி மின்னஞ்சல் ஃபிஷிங் இணைப்பு வந்துள்ளது (login portal phishing).",
+    "lang": "ta",
+    "type": "Phishing",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "இணைய செயலியில் XSS ஸ்கிரிப்ட் தாக்குதல் நடக்கிறது (web app script)!",
+    "lang": "ta",
+    "type": "XSS",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "உள் நெட்வொர்க்கில் அங்கீகரிக்கப்படாத அணுகல் மற்றும் ஹேக் கண்டறியப்பட்டது (internal network infiltration).",
+    "lang": "ta",
+    "type": "Infiltration",
+    "priority": "High",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "அறியப்படாத நபர் என் கணக்கில் சந்தேகத்திற்குரிய உள்நுழைவு செய்து கடவுச்சொல் மாற்ற முயன்றார்.",
+    "lang": "ta",
+    "type": "Suspicious Login",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "தொடர்ந்து தோல்வியுற்ற உள்நுழைவு முயற்சிகள் மற்றும் ப்ரூட் ஃபோர்ஸ் தாக்குதல் நடக்கிறது.",
+    "lang": "ta",
+    "type": "Brute Force",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "8.8.8.8 இலிருந்து போர்ட் ஸ்கேன் கண்டறியப்பட்டது.",
+    "lang": "ta",
+    "type": "Port Scan",
+    "priority": "Medium",
+    "triage_state": "Triaged"
+  },
+  {
+    "text": "ஊழியர்கள் சரியான கடவுச்சொல்லுடன் அங்கீகரிக்கப்பட்ட நிறுவன இணையதளத்தை சாதாரணமாக பயன்படுத்துகின்றனர் (approved normal login).",
+    "lang": "ta",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "வழக்கமான அங்கீகரிக்கப்பட்ட நெட்வொர்க் பயன்பாடு (authorized normal traffic).",
+    "lang": "ta",
+    "type": "Normal / Non-Threat",
+    "priority": "Low",
+    "triage_state": "Triaged (Normal Activity)"
+  },
+  {
+    "text": "இன்று கணினி சற்று வித்தியாசமாக தெரிகிறது.",
+    "lang": "ta",
+    "type": "Uncertain",
+    "priority": "Medium",
+    "triage_state": "Unknown / Needs Triage"
+  }
+]

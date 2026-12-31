@@ -5,16 +5,19 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func
+from sqlalchemy import String, cast, func, or_
 from sqlalchemy.orm import Session
 
+from agents.investigation_agent import is_valid_correlation_source_ip
 from api.dashboard import AGENT_NAMES
 from database.connection import get_db
 from database.models import (
     AgentExecutionLog,
     DetectionResult,
     Incident,
+    Investigation,
     NetworkEvent,
+    ResponseAction,
     RiskAssessment,
     User,
 )
@@ -518,7 +521,7 @@ def list_processed_events_for_agents(
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
-    """List already-processed/classified network events for event-specific agent execution inspection."""
+    """List already-processed/classified network events using SQL-level filtering and pagination."""
     latest_det_subq = (
         db.query(
             DetectionResult.event_id.label("event_id"),
@@ -527,19 +530,85 @@ def list_processed_events_for_agents(
         .group_by(DetectionResult.event_id)
         .subquery()
     )
+    latest_log_subq = (
+        db.query(AgentExecutionLog.event_id.label("event_id"))
+        .filter(AgentExecutionLog.event_id.isnot(None))
+        .distinct()
+        .subquery()
+    )
 
-    rows = (
+    base_query = (
         db.query(NetworkEvent, DetectionResult)
         .outerjoin(latest_det_subq, NetworkEvent.id == latest_det_subq.c.event_id)
         .outerjoin(DetectionResult, DetectionResult.id == latest_det_subq.c.max_id)
+        .outerjoin(latest_log_subq, NetworkEvent.id == latest_log_subq.c.event_id)
         .filter(
             (NetworkEvent.status.in_(["processed", "failed"]))
             | (DetectionResult.id.isnot(None))
-            | (NetworkEvent.agent_logs.any())
+            | (latest_log_subq.c.event_id.isnot(None))
         )
-        .order_by(NetworkEvent.id.desc())
-        .all()
     )
+
+    cls_filter = (classification or "").strip().lower()
+    if cls_filter == "malicious":
+        base_query = base_query.filter(DetectionResult.is_malicious.is_(True))
+    elif cls_filter == "benign":
+        base_query = base_query.filter(DetectionResult.is_malicious.is_(False))
+
+    q = (search or "").strip().lower()
+    if q:
+        latest_risk_subq = (
+            db.query(
+                RiskAssessment.detection_id.label("detection_id"),
+                func.max(RiskAssessment.id).label("max_id"),
+            )
+            .group_by(RiskAssessment.detection_id)
+            .subquery()
+        )
+        latest_inc_subq = (
+            db.query(
+                Incident.event_id.label("event_id"),
+                func.max(Incident.id).label("max_id"),
+            )
+            .group_by(Incident.event_id)
+            .subquery()
+        )
+        base_query = (
+            base_query.outerjoin(latest_risk_subq, DetectionResult.id == latest_risk_subq.c.detection_id)
+            .outerjoin(RiskAssessment, RiskAssessment.id == latest_risk_subq.c.max_id)
+            .outerjoin(latest_inc_subq, NetworkEvent.id == latest_inc_subq.c.event_id)
+            .outerjoin(Incident, Incident.id == latest_inc_subq.c.max_id)
+        )
+        like_pat = f"%{q}%"
+        search_clauses = [
+            cast(NetworkEvent.id, String).ilike(like_pat),
+            NetworkEvent.event_uid.ilike(like_pat),
+            DetectionResult.predicted_label.ilike(like_pat),
+            DetectionResult.attack_category.ilike(like_pat),
+            NetworkEvent.source_ip.ilike(like_pat),
+            NetworkEvent.destination_ip.ilike(like_pat),
+            RiskAssessment.risk_level.ilike(like_pat),
+            Incident.severity.ilike(like_pat),
+        ]
+        if q in "malicious":
+            search_clauses.append(DetectionResult.is_malicious.is_(True))
+        if q in "benign":
+            search_clauses.append(DetectionResult.is_malicious.is_(False))
+        if q in "not available":
+            search_clauses.append(
+                or_(
+                    NetworkEvent.source_ip.is_(None),
+                    NetworkEvent.source_ip == "",
+                    NetworkEvent.source_ip.in_(["0.0.0.0", "::", "nan", "none", "null"]),
+                    NetworkEvent.destination_ip.is_(None),
+                    NetworkEvent.destination_ip == "",
+                    NetworkEvent.destination_ip.in_(["0.0.0.0", "::", "nan", "none", "null"]),
+                )
+            )
+        base_query = base_query.filter(or_(*search_clauses))
+
+    total = base_query.with_entities(func.count(NetworkEvent.id)).scalar() or 0
+    rows = base_query.order_by(NetworkEvent.id.desc()).offset(offset).limit(limit).all()
 
     det_ids = [det.id for _, det in rows if det is not None]
     evt_ids = [evt.id for evt, _ in rows]
@@ -566,8 +635,11 @@ def list_processed_events_for_agents(
             if inc.event_id not in inc_by_evt:
                 inc_by_evt[inc.event_id] = inc
 
-    cls_filter = (classification or "").strip().lower()
-    q = (search or "").strip().lower()
+    def _clean_ip(raw_ip: str | None) -> str:
+        txt = (raw_ip or "").strip()
+        if not txt or txt.lower() in {"0.0.0.0", "::", "nan", "none", "null"}:
+            return "Not Available"
+        return txt
 
     items: list[dict[str, Any]] = []
     for evt, det in rows:
@@ -592,24 +664,7 @@ def list_processed_events_for_agents(
             cls_label = "Benign"
             attack_type = det.predicted_label or "BENIGN"
             is_malicious = False
-            severity = "Low"
-
-        if cls_filter in {"malicious", "benign"} and cls_label.lower() != cls_filter:
-            continue
-
-        def _clean_ip(raw_ip: str | None) -> str:
-            txt = (raw_ip or "").strip()
-            if not txt or txt.lower() in {"0.0.0.0", "::", "nan", "none", "null"}:
-                return "Not Available"
-            return txt
-
-        src_ip_display = _clean_ip(evt.source_ip)
-        dst_ip_display = _clean_ip(evt.destination_ip)
-
-        if q:
-            hay = f"{evt.id} {evt.event_uid} {attack_type} {cls_label} {severity} {src_ip_display} {dst_ip_display}".lower()
-            if q not in hay:
-                continue
+            severity = "None"
 
         items.append(
             {
@@ -618,19 +673,206 @@ def list_processed_events_for_agents(
                 "predicted_attack_type": attack_type,
                 "is_malicious": is_malicious,
                 "classification_label": cls_label,
-                "source_ip": src_ip_display,
-                "destination_ip": dst_ip_display,
+                "source_ip": _clean_ip(evt.source_ip),
+                "destination_ip": _clean_ip(evt.destination_ip),
                 "severity": severity,
                 "processing_status": evt.status,
             }
         )
 
-    total = len(items)
     return {
         "total": total,
         "limit": limit,
         "offset": offset,
-        "items": items[offset : offset + limit],
+        "items": items,
+    }
+
+
+def _val_or_unavailable(val: Any) -> str:
+    """Return 'Not available in uploaded data' for missing or placeholder network values."""
+    if val is None:
+        return "Not available in uploaded data"
+    text = str(val).strip()
+    if not text or text.lower() in {"0.0.0.0", "::", "nan", "none", "null", "not available"}:
+        return "Not available in uploaded data"
+    return text
+
+
+def _format_event_agent_step(
+    *,
+    row: AgentExecutionLog,
+    event: NetworkEvent,
+    det: DetectionResult | None,
+    inv: Investigation | None,
+    risk: RiskAssessment | None,
+    inc: Incident | None,
+    act: ResponseAction | None,
+) -> dict[str, Any]:
+    """Build an accurate, non-fabricated plain-English summary for one agent execution step."""
+    inp = row.input_summary if isinstance(row.input_summary, dict) else {}
+    out = row.output_summary if isinstance(row.output_summary, dict) else {}
+    raw_st = str(row.status or "").strip().lower()
+
+    if raw_st == "failed":
+        return {
+            "what_it_did": "Started processing this event.",
+            "finding": row.error_message or "Execution stopped before a finding could be completed.",
+            "result": "Step failed during processing.",
+            "execution_status": "Failed",
+        }
+    if raw_st != "completed":
+        return {
+            "what_it_did": "No completed execution record was stored.",
+            "finding": "Execution details unavailable.",
+            "result": "Step did not complete.",
+            "execution_status": "Skipped",
+        }
+
+    if row.agent_name == "MonitoringAgent":
+        src_ip = _val_or_unavailable(out.get("source_ip") if _val_or_unavailable(out.get("source_ip")) != "Not available in uploaded data" else event.source_ip)
+        dst_ip = _val_or_unavailable(out.get("destination_ip") if _val_or_unavailable(out.get("destination_ip")) != "Not available in uploaded data" else event.destination_ip)
+        proto = str(event.protocol).upper() if event.protocol else "Not available in uploaded data"
+        src_port = str(event.source_port) if event.source_port is not None else "Not available in uploaded data"
+        dst_port = str(event.destination_port) if event.destination_port is not None else "Not available in uploaded data"
+        src_type = str(inp.get("source_type") or event.source_type or "Not available in uploaded data")
+        return {
+            "what_it_did": f"Validated and normalized incoming telemetry from input source '{src_type}'.",
+            "finding": (
+                f"Source IP: {src_ip} (Port: {src_port}) | "
+                f"Destination IP: {dst_ip} (Port: {dst_port}) | Protocol: {proto}."
+            ),
+            "result": "Event metadata was normalized and passed to the Threat Detection Agent.",
+            "execution_status": "Executed",
+        }
+
+    if row.agent_name == "DetectionAgent":
+        label = out.get("predicted_label") if out.get("predicted_label") is not None else (det.predicted_label if det else None)
+        is_mal = out.get("is_malicious") if out.get("is_malicious") is not None else (det.is_malicious if det else None)
+        conf = out.get("confidence") if out.get("confidence") is not None else (det.confidence if det else None)
+        conf_str = f"{float(conf) * 100:.2f}%" if conf is not None else "Unavailable"
+        if label is not None and is_mal is True:
+            finding = (
+                f"Automated ML prediction: '{label}' (model confidence: {conf_str}). "
+                "This is an automated prediction, not an independently verified attack label."
+            )
+            result = "Flagged as potentially malicious and forwarded for investigation."
+        elif label is not None and is_mal is False:
+            finding = f"Automated ML prediction: '{label}' (normal traffic, model confidence: {conf_str})."
+            result = "No malicious threat predicted; downstream escalation agents were bypassed."
+        else:
+            finding = "Model prediction unavailable in execution record."
+            result = "Detection step completed without a stored prediction."
+        return {
+            "what_it_did": "Evaluated available network features using the trained XGBoost model.",
+            "finding": finding,
+            "result": result,
+            "execution_status": "Executed",
+        }
+
+    if row.agent_name == "InvestigationAgent":
+        inv_ev = inv.evidence if (inv and isinstance(inv.evidence, dict)) else {}
+        hist = inv_ev.get("historical_event_patterns") if isinstance(inv_ev.get("historical_event_patterns"), dict) else {}
+        unavail = inv.unavailable_data if (inv and isinstance(inv.unavailable_data, list)) else []
+        if not is_valid_correlation_source_ip(event.source_ip) or (hist and hist.get("correlation_available") is False):
+            finding = "Source-based historical correlation: Unavailable (missing or placeholder source IP). No historical events attributed."
+        elif hist and hist.get("correlation_available") is True:
+            corr_key = hist.get("correlation_key") or "source_ip"
+            tot_m = hist.get("total_matching_records", 0)
+            prior_m = hist.get("prior_events_excluding_current", 0)
+            prior_mal = hist.get("prior_malicious_records", 0)
+            finding = (
+                f"Correlation key: {corr_key} | Total matching records: {tot_m} | "
+                f"Prior records (excluding current): {prior_m} | Prior malicious records: {prior_mal} "
+                "(correlation only, not proof of common attacker identity)."
+            )
+        else:
+            rep_cnt = inv.repeated_pattern_count if inv is not None else out.get("repeated_pattern_count")
+            if rep_cnt is not None:
+                finding = (
+                    f"Historical correlation count: {rep_cnt} recorded event(s) "
+                    "(correlation only, not proof of common attacker identity)."
+                )
+            else:
+                finding = "Historical correlation count: Not available in investigation record."
+        if unavail:
+            finding += f" Unavailable evidence: {', '.join(str(x) for x in unavail[:5])}."
+        return {
+            "what_it_did": "Checked stored event history and compiled available investigation evidence.",
+            "finding": finding,
+            "result": inv.summary if (inv and inv.summary) else "Investigation evidence forwarded to Risk Assessment Agent.",
+            "execution_status": "Executed",
+        }
+
+    if row.agent_name == "RiskAgent":
+        score = risk.risk_score if (risk and risk.risk_score is not None) else out.get("risk_score")
+        level = risk.risk_level if (risk and risk.risk_level) else out.get("risk_level")
+        bd = risk.score_breakdown if (risk and isinstance(risk.score_breakdown, dict)) else {}
+        factors: list[str] = []
+        if isinstance(bd.get("components"), list):
+            for c in bd["components"]:
+                if isinstance(c, dict):
+                    name = str(c.get("name") or "factor").replace("_", " ")
+                    pts = c.get("points")
+                    mx = c.get("max_points")
+                    basis = c.get("basis")
+                    part = f"{name}: {pts}/{mx}" if (pts is not None and mx is not None) else f"{name}: {pts}"
+                    if basis:
+                        part += f" ({basis})"
+                    factors.append(part)
+        if score is not None and level:
+            finding = f"Assigned severity '{level}' with risk score {float(score):.2f}/100."
+            if factors:
+                finding += f" Contributing factors: {'; '.join(factors)}."
+        else:
+            finding = "Risk score and severity unavailable in risk assessment record."
+        return {
+            "what_it_did": "Calculated an explainable risk score from model confidence, category severity, and historical evidence.",
+            "finding": finding,
+            "result": risk.explanation if (risk and risk.explanation) else "Risk assessment passed to the Incident Response Agent.",
+            "execution_status": "Executed",
+        }
+
+    if row.agent_name == "ResponseAgent":
+        action_type = act.action_type if act else out.get("action_type")
+        app_status = act.approval_status if act else out.get("approval_status")
+        exec_status = act.execution_status if act else out.get("execution_status")
+        sim_mode = act.simulation_mode if act is not None else True
+        action_label = str(action_type or "Not recorded")
+        app_label = str(app_status or "Not recorded")
+        exec_label = str(exec_status or "Not recorded")
+        auto_note = (
+            "Approval status 'auto_approved' only authorizes the recommendation under policy and does not represent an actual security containment action. "
+            if app_label == "auto_approved"
+            else ""
+        )
+        sim_note = (
+            "Simulation mode active: no live firewall rules or system changes were performed."
+            if sim_mode
+            else "Live execution mode."
+        )
+        return {
+            "what_it_did": "Evaluated response policy and generated an incident response recommendation.",
+            "finding": f"Recommended action: '{action_label}' | Approval status: {app_label} | Simulation/execution status: {exec_label}.",
+            "result": f"{auto_note}{sim_note}",
+            "execution_status": "Executed",
+        }
+
+    if row.agent_name == "ReportingAgent":
+        report_id = inc.incident_uid if inc else out.get("incident_uid")
+        report_status = inc.status if inc else "Not recorded"
+        full_summary = (inc.summary if (inc and inc.summary) else "No persisted incident report summary found.")
+        return {
+            "what_it_did": "Compiled detection, investigation, risk assessment, and response recommendation into a persisted report.",
+            "finding": f"Report ID: {report_id or 'Unavailable'} | Report Status: {report_status}.",
+            "result": full_summary,
+            "execution_status": "Executed",
+        }
+
+    return {
+        "what_it_did": "Processed assigned workflow step.",
+        "finding": "Completed.",
+        "result": "Step completed.",
+        "execution_status": "Executed",
     }
 
 
@@ -651,13 +893,34 @@ def get_event_agent_execution(
         .order_by(DetectionResult.id.desc())
         .first()
     )
+    inv = (
+        db.query(Investigation)
+        .filter(Investigation.event_id == event.id)
+        .order_by(Investigation.id.desc())
+        .first()
+    )
+    risk = (
+        db.query(RiskAssessment)
+        .filter(RiskAssessment.detection_id == det.id)
+        .order_by(RiskAssessment.id.desc())
+        .first()
+        if det is not None
+        else None
+    )
     inc = (
         db.query(Incident)
         .filter(Incident.event_id == event.id)
         .order_by(Incident.id.desc())
         .first()
     )
-    incident_uid = inc.incident_uid if inc else None
+    act = (
+        db.query(ResponseAction)
+        .filter(ResponseAction.incident_id == inc.id)
+        .order_by(ResponseAction.id.desc())
+        .first()
+        if inc is not None
+        else None
+    )
 
     latest_log = (
         db.query(AgentExecutionLog)
@@ -690,24 +953,26 @@ def get_event_agent_execution(
     for step_num, (agent_key, display_name) in enumerate(_SIX_AGENT_ORDER, start=1):
         row = log_by_agent.get(agent_key)
         if row is not None:
-            human = _format_human_agent_log(row, incident_uid)
-            raw_st = str(row.status or "").strip().lower()
-            if raw_st == "completed":
-                exec_status = "Executed"
-            elif raw_st == "failed":
-                exec_status = "Failed"
+            formatted = _format_event_agent_step(
+                row=row,
+                event=event,
+                det=det,
+                inv=inv,
+                risk=risk,
+                inc=inc,
+                act=act,
+            )
+            if formatted["execution_status"] == "Failed":
                 upstream_failed = True
-            else:
-                exec_status = "Failed" if upstream_failed else "Skipped"
 
             timeline.append(
                 {
                     "step": step_num,
                     "agent_name": display_name,
-                    "what_it_did": human["what_it_did"],
-                    "finding": human["finding"],
-                    "result": human["result"],
-                    "execution_status": exec_status,
+                    "what_it_did": formatted["what_it_did"],
+                    "finding": formatted["finding"],
+                    "result": formatted["result"],
+                    "execution_status": formatted["execution_status"],
                 }
             )
             continue

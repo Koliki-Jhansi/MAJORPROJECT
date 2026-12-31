@@ -3,6 +3,7 @@
 import math
 from typing import Any
 
+from agents.investigation_agent import is_valid_correlation_source_ip
 from config import get_settings
 
 CATEGORY_SEVERITY_WEIGHTS: dict[str, float] = {
@@ -160,26 +161,52 @@ class RiskAssessmentAgent:
             }
 
         historical_patterns = inv.get("historical_event_patterns")
+        src_for_corr = (
+            observed_evidence.get("source_ip")
+            or inv.get("source_ip")
+            or (inv_evidence.get("source_ip") if isinstance(inv_evidence, dict) else None)
+        )
         if isinstance(historical_patterns, dict):
-            repeated_count = _safe_non_negative_int(
-                historical_patterns.get("historical_events_from_source_ip", inv.get("repeated_pattern_count", 1)),
-                default=1,
+            correlation_available = bool(historical_patterns.get("correlation_available"))
+            if "correlation_available" not in historical_patterns:
+                correlation_available = is_valid_correlation_source_ip(src_for_corr)
+            correlation_key = historical_patterns.get("correlation_key")
+            total_matching_records = _safe_non_negative_int(
+                historical_patterns.get("total_matching_records", historical_patterns.get("historical_events_from_source_ip", 0)),
+                default=0,
             )
+            if "prior_events_excluding_current" in historical_patterns:
+                prior_events_excluding_current = _safe_non_negative_int(
+                    historical_patterns.get("prior_events_excluding_current"),
+                    default=0,
+                )
+            else:
+                prior_events_excluding_current = max(0, total_matching_records - 1) if correlation_available else 0
             prior_malicious_count = _safe_non_negative_int(
-                historical_patterns.get("prior_malicious_detections_for_source_ip", inv.get("prior_malicious_count", 0)),
+                historical_patterns.get(
+                    "prior_malicious_records",
+                    historical_patterns.get("prior_malicious_detections_for_source_ip", inv.get("prior_malicious_count", 0)),
+                ),
                 default=0,
             )
         else:
-            repeated_count = _safe_non_negative_int(inv.get("repeated_pattern_count", 1), default=1)
-            prior_malicious_count = _safe_non_negative_int(inv.get("prior_malicious_count", 0), default=0)
+            correlation_available = is_valid_correlation_source_ip(src_for_corr)
+            correlation_key = f"source_ip={str(src_for_corr).strip()}" if correlation_available else None
+            prior_events_excluding_current = _safe_non_negative_int(inv.get("repeated_pattern_count", 0), default=0) if correlation_available else 0
+            total_matching_records = prior_events_excluding_current + 1 if correlation_available else 0
+            prior_malicious_count = _safe_non_negative_int(inv.get("prior_malicious_count", 0), default=0) if correlation_available else 0
 
         confidence_component = round(confidence * 45.0, 2)
         severity_component = float(CATEGORY_SEVERITY_WEIGHTS.get(attack_category, 22.0))
-        repeat_beyond_current = max(0, repeated_count - 1)
-        frequency_component = round(
-            min(20.0, repeat_beyond_current * 4.0 + prior_malicious_count * 2.0),
-            2,
-        )
+        if correlation_available:
+            frequency_component = round(
+                min(20.0, prior_events_excluding_current * 4.0 + prior_malicious_count * 2.0),
+                2,
+            )
+        else:
+            prior_events_excluding_current = 0
+            prior_malicious_count = 0
+            frequency_component = 0.0
         # Suggested MITRE mappings are category heuristics, never confirmed evidence; award 0 points.
         mitre_component = 0.0
 
@@ -232,8 +259,10 @@ class RiskAssessmentAgent:
                 "points": frequency_component,
                 "max_points": 20.0,
                 "basis": (
-                    f"{repeat_beyond_current} prior event(s) and {prior_malicious_count} prior malicious "
-                    "detection(s) for source IP"
+                    f"{prior_events_excluding_current} prior event(s) (excluding current) and "
+                    f"{prior_malicious_count} prior malicious record(s) for {correlation_key}"
+                    if correlation_available
+                    else "Source-based historical correlation unavailable (missing or placeholder source IP); 0.0 points awarded"
                 ),
             },
             {
@@ -264,13 +293,19 @@ class RiskAssessmentAgent:
             "formula": "min(100, confidence*45 + category_severity + min(20, max(0, total_src_events-1)*4 + prior_malicious*2))",
         }
 
+        hist_explanation = (
+            f"historical evidence ({total_matching_records} total matching record(s), "
+            f"{prior_events_excluding_current} prior record(s) excluding current, "
+            f"{prior_malicious_count} prior malicious record(s)) contributed {frequency_component}/20"
+            if correlation_available
+            else "historical evidence was unavailable (missing or placeholder source IP) and contributed 0.0/20"
+        )
         explanation = (
             f"Assigned {risk_level} risk (score {total_score}/100; {threshold_reason}) for {attack_category}: "
             f"ML confidence contributed {confidence_component}/45"
             f"{' (missing/invalid confidence defaulted to 0)' if not confidence_valid else ''}, "
             f"attack severity contributed {severity_component}/35, and "
-            f"historical evidence ({repeated_count} source event(s), {prior_malicious_count} prior malicious) "
-            f"contributed {frequency_component}/20. Suggested MITRE ATT&CK mappings contributed 0/0 points."
+            f"{hist_explanation}. Suggested MITRE ATT&CK mappings contributed 0/0 points."
             + ids_note
             + coverage_note
         )

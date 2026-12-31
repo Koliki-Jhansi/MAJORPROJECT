@@ -19,7 +19,9 @@ from database.models import (  # noqa: E402
     AgentExecutionLog,
     DetectionResult,
     Incident,
+    Investigation,
     NetworkEvent,
+    ResponseAction,
     RiskAssessment,
 )
 from main import app  # noqa: E402
@@ -92,8 +94,10 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
     evt_mal = NetworkEvent(
         event_uid="trace-mal-1",
         source_type="csv",
-        source_ip="203.0.113.50",
-        destination_ip="10.0.0.30",
+        source_ip="0.0.0.0",
+        destination_ip="0.0.0.0",
+        source_port=None,
+        destination_port=8080,
         protocol="TCP",
         event_timestamp=now,
         raw_features={},
@@ -158,12 +162,27 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
     db.add_all([det_ben, det_mal, det_fail])
     db.flush()
 
+    inv_mal = Investigation(
+        event_id=evt_mal.id,
+        detection_id=det_mal.id,
+        source_ip="0.0.0.0",
+        destination_ip="0.0.0.0",
+        repeated_pattern_count=42,
+        evidence={},
+        unavailable_data=["Packet payload"],
+        summary="Compiled 42 correlated historical records without packet payload.",
+    )
     risk_mal = RiskAssessment(
         detection_id=det_mal.id,
         risk_score=85.0,
         risk_level="Critical",
-        score_breakdown={},
-        explanation="Critical DDoS risk.",
+        score_breakdown={
+            "components": [
+                {"name": "ml_confidence", "points": 43.2, "max_points": 45.0, "basis": "ML confidence 96.0% * 45"},
+                {"name": "attack_category_severity", "points": 35.0, "max_points": 35.0, "basis": "Category weight for 'DDoS'"},
+            ]
+        },
+        explanation="Critical DDoS risk from confidence and category severity.",
     )
     inc_mal = Incident(
         incident_uid="INC-TRACE-1",
@@ -171,11 +190,25 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
         title="DDoS",
         attack_category="DDoS",
         severity="Critical",
-        status="open",
-        summary="DDoS detected",
+        status="simulated",
+        summary="Complete untruncated incident report summary for INC-TRACE-1 covering detection, investigation, risk, and simulation.",
         report_json={},
     )
-    db.add_all([risk_mal, inc_mal])
+    db.add_all([inv_mal, risk_mal, inc_mal])
+    db.flush()
+    act_mal = ResponseAction(
+        incident_id=inc_mal.id,
+        action_type="notify_admin",
+        target_ip="0.0.0.0",
+        policy_allowed=True,
+        policy_reason="Notification only.",
+        simulation_mode=True,
+        requires_approval=False,
+        approval_status="auto_approved",
+        execution_status="simulated",
+        details={},
+    )
+    db.add(act_mal)
 
     # Benign short-circuit: 2 logs only
     db.add_all([
@@ -201,11 +234,11 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
 
     # Malicious escalation: all 6 logs
     for ag_name, out in [
-        ("MonitoringAgent", {"source_ip": "203.0.113.50", "destination_ip": "10.0.0.30"}),
+        ("MonitoringAgent", {"source_ip": "0.0.0.0", "destination_ip": "0.0.0.0"}),
         ("DetectionAgent", {"predicted_label": "DDoS", "is_malicious": True, "confidence": 0.96}),
-        ("InvestigationAgent", {"repeated_pattern_count": 3}),
+        ("InvestigationAgent", {"repeated_pattern_count": 42}),
         ("RiskAgent", {"risk_score": 85.0, "risk_level": "Critical"}),
-        ("ResponseAgent", {"action_type": "rate_limit_traffic", "approval_status": "pending"}),
+        ("ResponseAgent", {"action_type": "notify_admin", "approval_status": "auto_approved", "execution_status": "simulated"}),
         ("ReportingAgent", {"incident_uid": "INC-TRACE-1"}),
     ]:
         db.add(
@@ -248,6 +281,8 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
     listed_ids = {item["event_id"] for item in list_data["items"]}
     assert evt_ingested.id not in listed_ids
     assert listed_ids == {evt_benign.id, evt_mal.id, evt_fail.id}
+    ben_item = next(item for item in list_data["items"] if item["event_id"] == evt_benign.id)
+    assert ben_item["severity"] == "None"
 
     # 2. Benign short-circuit trace: 2 of 6 executed, 4 skipped
     ben_resp = client.get(f"/api/agents/events/{evt_benign.id}/execution", headers=headers)
@@ -266,7 +301,7 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
     ]
     assert "normal traffic" in ben_trace["agents"][2]["result"].lower()
 
-    # 3. Malicious escalation trace: 6 of 6 executed in exact order
+    # 3. Malicious escalation trace: 6 of 6 executed in exact order with accurate DB-backed details
     mal_resp = client.get(f"/api/agents/events/{evt_mal.id}/execution", headers=headers)
     assert mal_resp.status_code == 200, mal_resp.text
     mal_trace = mal_resp.json()
@@ -280,6 +315,26 @@ def test_event_specific_six_agent_execution_benign_malicious_and_failed(isolated
         "Reporting and Learning Agent",
     ]
     assert all(a["execution_status"] == "Executed" for a in mal_trace["agents"])
+    # 3a. Monitoring: missing IPs & source port explicitly say "Not available in uploaded data"
+    assert "Not available in uploaded data" in mal_trace["agents"][0]["finding"]
+    assert "0.0.0.0" not in mal_trace["agents"][0]["finding"]
+    # 3b. Detection: exact confidence & automated prediction caveat
+    assert "96.00%" in mal_trace["agents"][1]["finding"]
+    assert "not an independently verified attack" in mal_trace["agents"][1]["finding"]
+    # 3c. Investigation: placeholder source IP must report unavailable correlation (not attribute 42 events)
+    assert "Source-based historical correlation: Unavailable" in mal_trace["agents"][2]["finding"]
+    assert "No historical events attributed" in mal_trace["agents"][2]["finding"]
+    # 3d. Risk: actual score, severity, and contributing factors
+    assert "85.00/100" in mal_trace["agents"][3]["finding"]
+    assert "ml confidence: 43.2/45.0" in mal_trace["agents"][3]["finding"]
+    # 3e. Response: auto_approved clarification & simulation disclaimer
+    assert "auto_approved" in mal_trace["agents"][4]["finding"]
+    assert "does not represent an actual security containment action" in mal_trace["agents"][4]["result"]
+    assert "no live firewall rules or system changes were performed" in mal_trace["agents"][4]["result"]
+    # 3f. Reporting: complete untruncated report summary, Report ID, and actual status
+    assert "INC-TRACE-1" in mal_trace["agents"][5]["finding"]
+    assert "simulated" in mal_trace["agents"][5]["finding"]
+    assert "Complete untruncated incident report summary for INC-TRACE-1" in mal_trace["agents"][5]["result"]
 
     # 4. Failed trace: 3 Executed, 1 Failed, 2 Skipped
     fail_resp = client.get(f"/api/agents/events/{evt_fail.id}/execution", headers=headers)

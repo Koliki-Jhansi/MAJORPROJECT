@@ -89,10 +89,26 @@ def test_risk_agent_does_not_award_points_for_suggested_mitre_and_handles_invali
     assert r1["risk_score"] == r2["risk_score"]
     assert r1["risk_level"] == "High"  # 0.90*45 + 35 = 75.5 >= 65
 
-    # Meaningful historical repetition increases score
-    r_repeat = risk_agent.run(
+    # Without a valid source_ip or correlation_available flag, historical points remain 0.0
+    r_unreliable = risk_agent.run(
         detection=det,
         investigation={"repeated_pattern_count": 4, "prior_malicious_count": 2},
+    )
+    assert r_unreliable["score_breakdown"]["frequency_component"] == 0.0
+
+    # Meaningful historical repetition with validated source_ip increases score
+    r_repeat = risk_agent.run(
+        detection=det,
+        investigation={
+            "source_ip": "198.51.100.44",
+            "historical_event_patterns": {
+                "correlation_available": True,
+                "correlation_key": "source_ip=198.51.100.44",
+                "total_matching_records": 4,
+                "prior_events_excluding_current": 3,
+                "prior_malicious_records": 2,
+            },
+        },
     )
     assert r_repeat["score_breakdown"]["frequency_component"] == 16.0
     assert r_repeat["risk_score"] == 91.5

@@ -5,10 +5,12 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Radar,
   ShieldAlert,
   ShieldCheck,
   Sliders,
+  Users,
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -19,9 +21,11 @@ const NAV_ITEMS = [
   { label: 'Threat Detection', to: '/detections', icon: Activity, badge: null },
   { label: 'Agent Orchestrator', to: '/orchestrator', icon: Bot, badge: null },
   { label: 'Incidents & Response', to: '/incidents', icon: ShieldAlert, badge: null },
+  { label: 'AI Assistant', to: '/assistant', icon: MessageSquare, badge: null },
   { label: 'Model Evaluation', to: '/evaluation', icon: Sliders, badge: null },
   { label: 'Model History', to: '/model-history', icon: History, badge: null },
   { label: 'Reports & Feedback', to: '/reports', icon: FileText, badge: null },
+  { label: 'User Management', to: '/users', icon: Users, badge: null, adminOnly: true },
 ];
 
 export default function AppShell() {
@@ -41,7 +45,9 @@ export default function AppShell() {
         </div>
 
         <nav className="soc-nav" aria-label="SOC Sidebar">
-          {NAV_ITEMS.map(({ label, to, icon: Icon, badge }) =>
+          {NAV_ITEMS.filter(
+            (item) => !item.adminOnly || (user?.role || '').toLowerCase() === 'admin'
+          ).map(({ label, to, icon: Icon, badge }) =>
             to ? (
               <NavLink
                 key={label}

@@ -1,0 +1,726 @@
+{
+  "elapsed_s": 942.38,
+  "active_model_sha256_before": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "active_model_sha256_after": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "dataset_rows_dedup": 99969,
+  "baseline_summary": {
+    "accuracy": {
+      "mean": 0.998129,
+      "std": 0.000218
+    },
+    "macro_precision": {
+      "mean": 0.908186,
+      "std": 0.023567
+    },
+    "macro_recall": {
+      "mean": 0.873936,
+      "std": 0.019696
+    },
+    "macro_f1": {
+      "mean": 0.886679,
+      "std": 0.019826
+    },
+    "weighted_f1": {
+      "mean": 0.998056,
+      "std": 0.000212
+    },
+    "benign_fpr": {
+      "mean": 0.000807,
+      "std": 0.000155
+    },
+    "minority_classes": {
+      "Web Attack - Brute Force": {
+        "f1_mean": 0.6094,
+        "f1_std": 0.1634,
+        "recall_mean": 0.5833,
+        "recall_std": 0.2108,
+        "support": 12
+      },
+      "Web Attack - XSS": {
+        "f1_mean": 0.2627,
+        "f1_std": 0.1468,
+        "recall_mean": 0.24,
+        "recall_std": 0.1497,
+        "support": 5
+      },
+      "Web Attack - Sql Injection": {
+        "f1_mean": 0.8778,
+        "f1_std": 0.1119,
+        "recall_mean": 0.9,
+        "recall_std": 0.1225,
+        "support": 4
+      },
+      "Infiltration": {
+        "f1_mean": 0.9026,
+        "f1_std": 0.0631,
+        "recall_mean": 0.8286,
+        "recall_std": 0.1069,
+        "support": 7
+      },
+      "Bot": {
+        "f1_mean": 0.718,
+        "f1_std": 0.0769,
+        "recall_mean": 0.64,
+        "recall_std": 0.1163,
+        "support": 15
+      },
+      "Heartbleed": {
+        "f1_mean": 1.0,
+        "f1_std": 0.0,
+        "recall_mean": 1.0,
+        "recall_std": 0.0,
+        "support": 2
+      }
+    }
+  },
+  "smote_summary": {
+    "accuracy": {
+      "mean": 0.998139,
+      "std": 0.000301
+    },
+    "macro_precision": {
+      "mean": 0.904909,
+      "std": 0.016419
+    },
+    "macro_recall": {
+      "mean": 0.903058,
+      "std": 0.026841
+    },
+    "macro_f1": {
+      "mean": 0.900232,
+      "std": 0.02253
+    },
+    "weighted_f1": {
+      "mean": 0.998136,
+      "std": 0.000319
+    },
+    "benign_fpr": {
+      "mean": 0.000988,
+      "std": 0.000181
+    },
+    "minority_classes": {
+      "Web Attack - Brute Force": {
+        "f1_mean": 0.6027,
+        "f1_std": 0.1312,
+        "recall_mean": 0.55,
+        "recall_std": 0.1716,
+        "support": 12
+      },
+      "Web Attack - XSS": {
+        "f1_mean": 0.4216,
+        "f1_std": 0.1264,
+        "recall_mean": 0.48,
+        "recall_std": 0.16,
+        "support": 5
+      },
+      "Web Attack - Sql Injection": {
+        "f1_mean": 0.8148,
+        "f1_std": 0.1117,
+        "recall_mean": 0.85,
+        "recall_std": 0.1225,
+        "support": 4
+      },
+      "Infiltration": {
+        "f1_mean": 0.9539,
+        "f1_std": 0.0377,
+        "recall_mean": 0.9143,
+        "recall_std": 0.07,
+        "support": 7
+      },
+      "Bot": {
+        "f1_mean": 0.7775,
+        "f1_std": 0.0624,
+        "recall_mean": 0.84,
+        "recall_std": 0.08,
+        "support": 15
+      },
+      "Heartbleed": {
+        "f1_mean": 1.0,
+        "f1_std": 0.0,
+        "recall_mean": 1.0,
+        "recall_std": 0.0,
+        "support": 2
+      }
+    }
+  },
+  "baseline_runs": [
+    {
+      "accuracy": 0.997799,
+      "macro_precision": 0.885137,
+      "macro_recall": 0.86969,
+      "macro_f1": 0.876718,
+      "weighted_f1": 0.997745,
+      "benign_fpr": 0.001024,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.5,
+          "recall": 0.4167,
+          "f1": 0.4545,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.8667,
+          "recall": 0.8667,
+          "f1": 0.8667,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 73.39,
+      "rss_mb": 95.85
+    },
+    {
+      "accuracy": 0.998199,
+      "macro_precision": 0.882389,
+      "macro_recall": 0.866157,
+      "macro_f1": 0.868935,
+      "weighted_f1": 0.998138,
+      "benign_fpr": 0.000602,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.5714,
+          "recall": 0.3333,
+          "f1": 0.4211,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.2857,
+          "recall": 0.4,
+          "f1": 0.3333,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.7143,
+          "f1": 0.8333,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.6923,
+          "recall": 0.6,
+          "f1": 0.6429,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 147.55,
+      "rss_mb": 115.56
+    },
+    {
+      "accuracy": 0.998199,
+      "macro_precision": 0.938018,
+      "macro_recall": 0.90566,
+      "macro_f1": 0.919827,
+      "weighted_f1": 0.998158,
+      "benign_fpr": 0.000843,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.7692,
+          "recall": 0.8333,
+          "f1": 0.8,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.5,
+          "recall": 0.4,
+          "f1": 0.4444,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.8182,
+          "recall": 0.6,
+          "f1": 0.6923,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 76.27,
+      "rss_mb": 209.95
+    },
+    {
+      "accuracy": 0.997999,
+      "macro_precision": 0.901732,
+      "macro_recall": 0.84591,
+      "macro_f1": 0.869165,
+      "weighted_f1": 0.997892,
+      "benign_fpr": 0.000903,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.6667,
+          "recall": 0.5,
+          "f1": 0.5714,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.3333,
+          "recall": 0.2,
+          "f1": 0.25,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.7143,
+          "f1": 0.8333,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.8182,
+          "recall": 0.6,
+          "f1": 0.6923,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 62.97,
+      "rss_mb": 195.6
+    },
+    {
+      "accuracy": 0.99845,
+      "macro_precision": 0.933654,
+      "macro_recall": 0.882262,
+      "macro_f1": 0.898749,
+      "weighted_f1": 0.998347,
+      "benign_fpr": 0.000662,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.7692,
+          "recall": 0.8333,
+          "f1": 0.8,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.2857,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 1.0,
+          "recall": 0.5333,
+          "f1": 0.6957,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 84.26,
+      "rss_mb": 158.02
+    }
+  ],
+  "smote_runs": [
+    {
+      "accuracy": 0.997999,
+      "macro_precision": 0.925385,
+      "macro_recall": 0.929171,
+      "macro_f1": 0.923599,
+      "weighted_f1": 0.998005,
+      "benign_fpr": 0.001084,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.75,
+          "recall": 0.5,
+          "f1": 0.6,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.375,
+          "recall": 0.6,
+          "f1": 0.4615,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.8235,
+          "recall": 0.9333,
+          "f1": 0.875,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 76.14,
+      "rss_mb": 155.3,
+      "generated_counts": {
+        "Web Attack - Brute Force": 213,
+        "Web Attack - XSS": 233,
+        "Web Attack - Sql Injection": 237,
+        "Infiltration": 227,
+        "Bot": 200,
+        "Heartbleed": 243
+      },
+      "total_synthetic_rows": 1353,
+      "synthetic_mean_nn_l2_dist": {
+        "Web Attack - Brute Force": 0.103486,
+        "Web Attack - XSS": 0.244925,
+        "Web Attack - Sql Injection": 0.263851,
+        "Infiltration": 7.743115,
+        "Bot": 0.352505,
+        "Heartbleed": 0.885986
+      }
+    },
+    {
+      "accuracy": 0.9985,
+      "macro_precision": 0.904871,
+      "macro_recall": 0.91817,
+      "macro_f1": 0.907461,
+      "weighted_f1": 0.998507,
+      "benign_fpr": 0.000662,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.7778,
+          "recall": 0.5833,
+          "f1": 0.6667,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5455,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.7059,
+          "recall": 0.8,
+          "f1": 0.75,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 133.83,
+      "rss_mb": 79.6,
+      "generated_counts": {
+        "Web Attack - Brute Force": 213,
+        "Web Attack - XSS": 233,
+        "Web Attack - Sql Injection": 237,
+        "Infiltration": 227,
+        "Bot": 200,
+        "Heartbleed": 243
+      },
+      "total_synthetic_rows": 1353,
+      "synthetic_mean_nn_l2_dist": {
+        "Web Attack - Brute Force": 0.106326,
+        "Web Attack - XSS": 0.162419,
+        "Web Attack - Sql Injection": 0.234396,
+        "Infiltration": 4.932374,
+        "Bot": 0.098976,
+        "Heartbleed": 1.044455
+      }
+    },
+    {
+      "accuracy": 0.997899,
+      "macro_precision": 0.897641,
+      "macro_recall": 0.883414,
+      "macro_f1": 0.887498,
+      "weighted_f1": 0.997928,
+      "benign_fpr": 0.001204,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6667,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.25,
+          "recall": 0.2,
+          "f1": 0.2222,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.6316,
+          "recall": 0.8,
+          "f1": 0.7059,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 48.95,
+      "rss_mb": 222.06,
+      "generated_counts": {
+        "Web Attack - Brute Force": 213,
+        "Web Attack - XSS": 233,
+        "Web Attack - Sql Injection": 237,
+        "Infiltration": 227,
+        "Bot": 200,
+        "Heartbleed": 243
+      },
+      "total_synthetic_rows": 1353,
+      "synthetic_mean_nn_l2_dist": {
+        "Web Attack - Brute Force": 0.194877,
+        "Web Attack - XSS": 0.220276,
+        "Web Attack - Sql Injection": 0.241235,
+        "Infiltration": 6.095169,
+        "Bot": 0.371201,
+        "Heartbleed": 1.06326
+      }
+    },
+    {
+      "accuracy": 0.997799,
+      "macro_precision": 0.87846,
+      "macro_recall": 0.860071,
+      "macro_f1": 0.862858,
+      "weighted_f1": 0.997726,
+      "benign_fpr": 0.001024,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.6,
+          "recall": 0.25,
+          "f1": 0.3529,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.2857,
+          "recall": 0.4,
+          "f1": 0.3333,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6667,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.7333,
+          "recall": 0.7333,
+          "f1": 0.7333,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 87.76,
+      "rss_mb": 226.66,
+      "generated_counts": {
+        "Web Attack - Brute Force": 213,
+        "Web Attack - XSS": 233,
+        "Web Attack - Sql Injection": 237,
+        "Infiltration": 227,
+        "Bot": 200,
+        "Heartbleed": 243
+      },
+      "total_synthetic_rows": 1353,
+      "synthetic_mean_nn_l2_dist": {
+        "Web Attack - Brute Force": 0.094368,
+        "Web Attack - XSS": 0.079179,
+        "Web Attack - Sql Injection": 0.332366,
+        "Infiltration": 6.35142,
+        "Bot": 0.13014,
+        "Heartbleed": 0.808831
+      }
+    },
+    {
+      "accuracy": 0.9985,
+      "macro_precision": 0.918189,
+      "macro_recall": 0.924464,
+      "macro_f1": 0.919746,
+      "weighted_f1": 0.998514,
+      "benign_fpr": 0.000964,
+      "minority_classes": {
+        "Web Attack - Brute Force": {
+          "precision": 0.8,
+          "recall": 0.6667,
+          "f1": 0.7273,
+          "support": 12
+        },
+        "Web Attack - XSS": {
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5455,
+          "support": 5
+        },
+        "Web Attack - Sql Injection": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "support": 4
+        },
+        "Infiltration": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        },
+        "Bot": {
+          "precision": 0.7368,
+          "recall": 0.9333,
+          "f1": 0.8235,
+          "support": 15
+        },
+        "Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        }
+      },
+      "train_time_s": 81.78,
+      "rss_mb": 151.12,
+      "generated_counts": {
+        "Web Attack - Brute Force": 213,
+        "Web Attack - XSS": 233,
+        "Web Attack - Sql Injection": 237,
+        "Infiltration": 227,
+        "Bot": 200,
+        "Heartbleed": 243
+      },
+      "total_synthetic_rows": 1353,
+      "synthetic_mean_nn_l2_dist": {
+        "Web Attack - Brute Force": 0.182069,
+        "Web Attack - XSS": 0.244295,
+        "Web Attack - Sql Injection": 0.346221,
+        "Infiltration": 6.572038,
+        "Bot": 0.480408,
+        "Heartbleed": 0.710553
+      }
+    }
+  ],
+  "ctgan_status": {
+    "executed": false,
+    "reason": "Optional CTGAN skipped: ctgan, sdv, and torch packages are not installed and 8 GB RAM budget limits deep tabular GAN training."
+  }
+}

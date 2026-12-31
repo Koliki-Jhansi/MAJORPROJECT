@@ -338,3 +338,52 @@ class ModelTrainingHistory(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     trained_by: Mapped["User | None"] = relationship(back_populates="trained_models")
+
+
+class ChatbotSession(Base):
+    """User-scoped multilingual cybersecurity assistant conversation sessions."""
+
+    __tablename__ = "chatbot_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    session_uid: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(200), default="Security Assistant Session", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
+    )
+
+    messages: Mapped[list["ChatbotMessage"]] = relationship(
+        back_populates="session", cascade="all, delete-orphan"
+    )
+
+
+class ChatbotMessage(Base):
+    """Messages and structured incident triage outputs within a chatbot session."""
+
+    __tablename__ = "chatbot_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("chatbot_sessions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    original_text: Mapped[str] = mapped_column(Text, nullable=False)
+    detected_language: Mapped[str] = mapped_column(String(16), default="en", nullable=False)
+    normalized_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    translation_uncertain: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    extracted_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    priority: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    incident_id: Mapped[int | None] = mapped_column(
+        ForeignKey("incidents.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    session: Mapped["ChatbotSession"] = relationship(back_populates="messages")

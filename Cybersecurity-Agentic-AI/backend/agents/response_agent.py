@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from security.playbooks import get_response_playbook
 from security.policies import (
     build_context_aware_recommendations,
     evaluate_response_policy,
@@ -66,9 +67,12 @@ class IncidentResponseAgent:
             or inv_dict.get("ml_ids_conflict")
             or inv_dict.get("inferred_findings", {}).get("ml_ids_conflict", False)
         )
+        evidence_uncertain = bool(det_dict.get("evidence_status") == "insufficient_or_conflicting")
+        uncertainty_reason = det_dict.get("uncertainty_reason")
         human_review_required = bool(
             risk.get("human_review_required")
             or ml_ids_conflict
+            or evidence_uncertain
         )
         hist_patterns = inv_dict.get("historical_event_patterns")
         if isinstance(hist_patterns, dict):
@@ -113,10 +117,15 @@ class IncidentResponseAgent:
             risk_level=risk_level,
             target_ip=target_ip,
         )
-        if ml_ids_conflict and decision.policy_allowed and not decision.requires_approval:
+        if (ml_ids_conflict or evidence_uncertain) and decision.policy_allowed and not decision.requires_approval:
             decision.requires_approval = True
+            reason_tag = (
+                "ML/IDS evidence conflict (ml_ids_conflict=True)"
+                if ml_ids_conflict
+                else (uncertainty_reason or "Insufficient or conflicting detection evidence")
+            )
             decision.reason = (
-                f"{decision.reason} Human review required due to ML/IDS evidence conflict (ml_ids_conflict=True)."
+                f"{decision.reason} Automatic response blocked; human review required: {reason_tag}."
             )
 
         if not decision.policy_allowed:
@@ -142,6 +151,9 @@ class IncidentResponseAgent:
             "ml_confidence_reliable": ml_confidence_reliable,
             "low_feature_coverage": low_feature_coverage,
             "ml_ids_conflict": ml_ids_conflict,
+            "evidence_status": det_dict.get("evidence_status")
+            or ("insufficient_or_conflicting" if (ml_ids_conflict or evidence_uncertain) else "sufficient"),
+            "uncertainty_reason": uncertainty_reason,
             "human_review_required": human_review_required,
             "ids_evidence": ids_evidence,
             "historical_events_count": historical_count,
@@ -149,9 +161,22 @@ class IncidentResponseAgent:
             "target_ip": target_ip,
         }
 
+        playbook = get_response_playbook(
+            attack_category=det_dict.get("predicted_label") or attack_category,
+            severity=risk_level,
+            source_ip=target_ip,
+            ml_confidence=confidence,
+            is_malicious=det_dict.get("is_malicious"),
+            low_feature_coverage=low_feature_coverage,
+            ml_ids_conflict=ml_ids_conflict,
+        )
+
         enriched_details = {
             **sim_result,
             "ml_ids_conflict": ml_ids_conflict,
+            "evidence_status": det_dict.get("evidence_status")
+            or ("insufficient_or_conflicting" if (ml_ids_conflict or evidence_uncertain) else "sufficient"),
+            "uncertainty_reason": uncertainty_reason,
             "human_review_required": human_review_required,
             "ml_confidence_reliable": ml_confidence_reliable,
             "ids_evidence": ids_evidence,
@@ -159,6 +184,7 @@ class IncidentResponseAgent:
             "expected_outcome": expected_outcome,
             "potential_impact": potential_impact,
             "recommended_actions": recommended_actions,
+            "playbook": playbook,
             "analysis_context": analysis_context,
         }
 
@@ -171,10 +197,12 @@ class IncidentResponseAgent:
             "requires_approval": decision.requires_approval,
             "approval_status": approval_status,
             "execution_status": sim_result["execution_status"],
+            "lifecycle_state": sim_result.get("lifecycle_state", sim_result["execution_status"]),
             "recommendation_rationale": rationale,
             "expected_outcome": expected_outcome,
             "potential_impact": potential_impact,
             "recommended_actions": recommended_actions,
+            "playbook": playbook,
             "analysis_context": analysis_context,
             "details": enriched_details,
         }

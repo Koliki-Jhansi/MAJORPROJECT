@@ -155,13 +155,15 @@ def build_cybersecurity_graph(db: Session | None = None):
         return "halt" if state.get("error") else "detect"
 
     def route_after_detection(state: AgentWorkflowState) -> str:
-        """Route malicious events and trusted IDS alerts to investigation; short-circuit benign traffic."""
+        """Route malicious events, trusted IDS alerts, and uncertain/conflicting evidence to investigation."""
         if state.get("error"):
             return "halt"
         detection = state.get("detection_result") or {}
         if detection.get("is_malicious"):
             return "investigate"
         if is_trusted_ids_alert(state.get("normalized_event")):
+            return "investigate"
+        if detection.get("evidence_status") == "insufficient_or_conflicting":
             return "investigate"
         return "benign_end"
 
@@ -463,7 +465,11 @@ def _persist_workflow_outputs(
         not error_msg
         and existing_incident is None
         and det
-        and (det.get("is_malicious") or is_trusted_ids_alert(norm))
+        and (
+            det.get("is_malicious")
+            or is_trusted_ids_alert(norm)
+            or det.get("evidence_status") == "insufficient_or_conflicting"
+        )
         and inv
         and risk
         and resp
@@ -474,11 +480,12 @@ def _persist_workflow_outputs(
             execution_status=resp["execution_status"],
             simulation_mode=bool(resp.get("simulation_mode", True)),
         )
-        inc_title = (
-            f"{det['attack_category']} detected from {norm['source_ip']}"
-            if det.get("is_malicious")
-            else f"IDS alert ({norm['source_type']}) from {norm['source_ip']}"
-        )
+        if det.get("is_malicious"):
+            inc_title = f"{det['attack_category']} detected from {norm['source_ip']}"
+        elif is_trusted_ids_alert(norm):
+            inc_title = f"IDS alert ({norm['source_type']}) from {norm['source_ip']}"
+        else:
+            inc_title = f"Uncertain traffic requiring investigation from {norm['source_ip']}"
         inc_row = Incident(
             incident_uid=incident_uid,
             event_id=event_row.id,

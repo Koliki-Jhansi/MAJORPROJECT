@@ -1,0 +1,353 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{seqsplit}
+
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+
+\graphicspath{{./}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{Agentic AI-Based Cybersecurity Monitoring and Incident Response:\\Leakage-Aware Evaluation and Policy-Bounded Response Simulation}
+
+
+\author{
+\begin{minipage}{0.98\textwidth}
+\centering
+\begin{minipage}[t]{0.315\textwidth}
+\centering
+\textbf{Ms. P. Sailaja}\\
+\textit{Project Guide}\\
+\textit{Department of ACSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology and Science}\\
+Andhra Pradesh, India
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+\centering
+\textbf{Koliki Jhansi}\\
+\textit{Department of ACSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology and Science}\\
+Andhra Pradesh, India
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+\centering
+\textbf{SK. Inayatullah}\\
+\textit{Department of ACSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology and Science}\\
+Andhra Pradesh, India
+\end{minipage}\\[12pt]
+\makebox[0.98\textwidth][c]{%
+\begin{minipage}[t]{0.315\textwidth}
+\centering
+\textbf{D. Robbieson}\\
+\textit{Department of ACSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology and Science}\\
+Andhra Pradesh, India
+\end{minipage}\hspace{0.08\textwidth}%
+\begin{minipage}[t]{0.315\textwidth}
+\centering
+\textbf{K. Akash}\\
+\textit{Department of ACSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology and Science}\\
+Andhra Pradesh, India
+\end{minipage}}
+\end{minipage}
+}
+
+\maketitle
+
+\begin{abstract}
+Most intrusion-detection papers stop at classifier accuracy, leaving the rest of incident handling unexamined. We describe a six-agent security operations centre (SOC) workflow built on LangGraph that carries each flow from monitoring and detection through investigation, risk scoring, policy-checked response, and reporting. The workflow surrounds a frozen 77-feature, 15-class XGBoost model trained on CICIDS2017 and keeps observed telemetry, stored history, inferred findings, and unconfirmed MITRE ATT\&CK suggestions in separate fields. Benign flows exit after the first two agents; malicious, uncertain, or conflicting flows pass through all six. High-impact actions require role-gated administrator approval and are simulated only. Evaluation avoids the usual optimistic shortcuts: a 40,000-flow holdout, a feature-deduplicated split, a seen-day disjoint cohort, unseen-Monday and unseen-Tuesday tests, an Isolation Forest baseline, and a five-fold leave-one-day-out (LODO) study. The model reaches 99.84\% accuracy and 0.896985 macro F1, and stays at 99.8449\% once 38 duplicate feature vectors are removed. Day-held-out tests show where the closed-set model breaks: 0.0231\% benign false-positive rate (FPR) on unseen Monday traffic, 0.1446\% recall on an unseen Tuesday attack family, 0.0\% recall for Isolation Forest, and 0.13\%--28.17\% LODO recall alongside a 13.36\% Thursday benign FPR. TreeSHAP on 22,000 flows gives a stable ranking (Spearman $\rho=0.917$) and passes an occlusion test: replacing the top ten features with training medians drops macro F1 from 0.797 to 0.065, while random ten-feature occlusion leaves 0.544. The experiments therefore frame orchestration and policy-bounded simulation as governance mechanisms, not as a substitute for cross-dataset and adversarial validation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agentic AI, cybersecurity monitoring, incident response, LangGraph, XGBoost, CICIDS2017, SHAP, human-in-the-loop.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Security operations centres (SOCs) receive far more alerts than analysts can examine closely. A flow classifier can point to a suspicious connection, but turning that signal into an incident still requires collecting evidence, judging severity, picking a response, obtaining authorisation, and recording what happened. When each step lives in a different tool and its output is copied by hand, context gets lost, triage drifts between analysts, and decisions become hard to audit. Detection accuracy is only one part of the problem; the other is having a traceable route from alert to action.
+
+Machine learning has made steady progress on flow-based intrusion detection, especially on public benchmarks such as CICIDS2017 \cite{sharafaldin2018}. Gradient-boosted trees like XGBoost \cite{chen2016} pick up non-linear interactions among packet lengths, inter-arrival times, and TCP flags, and they score a flow in a few milliseconds on an ordinary CPU. A recent systematic review of 78 studies on generative and agentic AI for network intrusion detection still finds a wide gap between benchmark scores and operational readiness \cite{ahmed2026}. The review flags four recurring weaknesses: narrow dataset coverage and over-reliance on a few benchmarks, computational barriers to deployment, thin adversarial robustness testing, and little work on explainability or privacy. Only 2 of the 78 studies (2.6\%) had explainable AI as a primary objective, and only 2 reported memory consumption, so claims about edge deployment rest on very little evidence.
+
+We do not claim to close all four gaps. What we offer is an implemented system that addresses the evaluation and governance side of the problem, together with a candid account of what it leaves open. A six-agent LangGraph pipeline runs around a frozen XGBoost detector, and we test it under protocols designed to remove common sources of inflated performance: duplicate feature vectors, capture days, and attack families the model has already seen. A post-hoc TreeSHAP analysis checks whether the detector's attributions hold up under stability and occlusion tests, and each finding is mapped back to the gaps in \cite{ahmed2026}. The response layer is tightly constrained: high-impact actions need an administrator's approval, and every action runs in simulation mode with a flag stating that no real containment occurred.
+
+The main contributions are:
+\begin{enumerate}
+\item \textbf{Conditional six-agent orchestration with separated evidence.} A stateful LangGraph workflow sends benign flows through two agents and malicious, uncertain, or trusted-IDS flows through all six. Investigation output is split into observed telemetry, validated history, inferred findings, unconfirmed MITRE ATT\&CK suggestions, and unavailable evidence, so an inference is never mistaken for an observation.
+\item \textbf{Policy-bounded human-in-the-loop response.} The response agent chooses only from an allowlist, refuses protected or global addresses, waits for an administrator on high-impact actions, and records every simulated execution in an immutable audit log.
+\item \textbf{Leakage-aware generalisation audit.} The frozen model is tested on a stratified holdout, a feature-deduplicated split, a seen-day disjoint cohort, unseen-Monday and unseen-Tuesday cohorts, an Isolation Forest baseline, and a five-fold LODO study over 2,830,743 raw flows.
+\item \textbf{Explainability and gap accounting.} TreeSHAP stability and occlusion faithfulness are measured on 22,000 flows, and a gap-to-evidence table states plainly which review gaps are partially addressed and which are not.
+\end{enumerate}
+
+Throughout the paper, ``agentic'' refers to goal-directed, tool-using components coordinated by a state graph. The agents here are deterministic Python modules with typed state and conditional edges; none of them performs open-ended LLM planning or reinforcement learning. We spell this out because the review carefully distinguishes multi-agent coordination from adaptive autonomy, and because vague autonomy claims in a security tool are themselves a hazard \cite{yang2026}.
+
+\section{Related Work}
+
+\subsection{Flow-Based Intrusion Detection and Dataset Artifacts}
+CICIDS2017 \cite{sharafaldin2018} is the most widely used flow benchmark in the studies we reviewed. XGBoost \cite{chen2016} serves as a strong tabular baseline, and Isolation Forest \cite{liu2008} is a common unsupervised companion for calibrating models on benign traffic alone. High aggregate accuracy on CICIDS2017 is fragile, however. Engelen et al.\ \cite{engelen2021} traced problems with flow construction, duplicate traces, and labels that inflate naive random-split scores, and Sommer and Paxson \cite{sommer2010} argued that closed-world supervised learning seldom transfers cleanly to real intrusion detection. Our evaluation responds to these concerns by reporting macro F1 next to weighted F1, removing duplicate feature vectors, and holding out whole capture days and attack families.
+
+\subsection{Agentic SOC Automation}
+AgentSOC \cite{roysingh2026} outlines a multi-layer agentic framework that combines perception, anticipatory reasoning, and risk-based planning for SOC triage and response. Its evaluation is mostly conceptual, backed by a small proof of concept on LANL authentication data. Our work differs on three points: the pipeline is implemented end to end with a web interface and a relational audit store, the detector is evaluated with strict day-held-out protocols, and response execution is deliberately simulated and human-gated instead of presented as autonomous containment. LangGraph \cite{langgraph} supplies the stateful graph abstraction, while Suricata EVE JSON \cite{suricata} and Wazuh \cite{wazuh} provide realistic partial telemetry. Because state and authority move between components in a multi-agent system, failures can arise that no single local check catches; we therefore keep the response policy deterministic and record every approval decision \cite{yang2026}.
+
+\subsection{Explainability and Analyst Trust}
+Explainability is seldom the main goal in NIDS research \cite{ahmed2026}. Post-hoc attribution methods such as SHAP \cite{lundberg2017} can show which flow statistics drive a prediction, but their usefulness depends on stability and faithfulness, which have to be measured rather than assumed. Our system uses two complementary layers: TreeSHAP values for the detector, and an operational evidence separation that keeps observations, history, inferences, and suggestions in distinct fields. The second layer is not a feature-attribution method; it is a provenance rule meant to stop an analyst from reading an unconfirmed mapping as evidence. Table~\ref{tab:related} sets out the scope of related work beside ours.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Representative Work and the Proposed System}
+\label{tab:related}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Work & Detect & SOC flow & HITL & Cross-day & XAI \\
+\midrule
+Maseer et al.\ \cite{maseer2021} & Yes & No & No & No & No \\
+Engelen et al.\ \cite{engelen2021} & Audit & No & No & Partial & No \\
+AgentSOC \cite{roysingh2026} & Yes & Yes & Partial & No & No \\
+SHAP \cite{lundberg2017} & No & No & No & No & Yes \\
+Proposed & Yes & Yes & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Design}
+
+\subsection{Overview}
+Fig.~\ref{fig:arch} sketches the four-layer implementation. A React/Vite dashboard talks to a FastAPI REST layer protected by JWT authentication and role-based access control (RBAC). Above the shared services sits a LangGraph state graph containing six agents. Beneath it are a frozen XGBoost bundle, PostgreSQL 19, and a policy engine. PostgreSQL holds network events, detection results, incidents, response actions, agent execution logs, and approval audit records across 11 relational tables; SQLAlchemy is configured with a \texttt{QueuePool} (\texttt{pool\_size=5}, \texttt{max\_overflow=10}). The execution layer is simulation-only. Every response action writes \texttt{is\_actual\_containment=False} and \texttt{host\_firewall\_modified=False}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_architecture.png}
+\caption{System architecture. The React/Vite dashboard communicates with a FastAPI REST layer; a six-agent LangGraph state graph coordinates detection, investigation, risk, response, and reporting. The frozen XGBoost bundle, PostgreSQL 19 store, and policy engine are shared services. All response execution is simulated and explicitly marked as non-containment.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Dataset and Preprocessing}
+The prepared CICIDS2017 corpus contains 2,520,798 flows, 77 numerical features, and 15 traffic classes. The production model is trained on a 200,000-row stratified sample that keeps rare classes represented (11 Heartbleed, 21 SQL-injection, and 52 XSS flows). Median imputation, standard scaling, and label encoding are fitted on the training partition only and stored in the bundle. The frozen artifact is \texttt{cicids2017\_xgb\_200k\_clean} with SHA-256 \texttt{\seqsplit{80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE}}.
+
+\subsection{Detection and Feature Coverage}
+The detection agent aligns each event to the 77 required features and reports coverage
+\begin{equation}
+C = 100 \cdot \frac{N_{\mathrm{available}}}{N_{\mathrm{required}}},
+\label{eq:coverage}
+\end{equation}
+where $N_{\mathrm{available}}$ counts the finite required features present. Suricata EVE records usually supply 6 of 77 features (7.79\%) and Wazuh supplies 0--1 of 77 ($\le$1.30\%), so both are flagged \texttt{low\_feature\_coverage=True}. Coverage describes completeness, not confidence. The agent also computes the top-2 probability margin and the non-benign probability mass. A trusted external alert (\texttt{label\_provenance="ids\_alert"}) is routed to investigation even if the model predicts \texttt{BENIGN}; the disagreement is logged as \texttt{ml\_ids\_conflict=True} with \texttt{human\_review\_required=True}. Low-confidence or low-coverage predictions are never silently promoted to an attack label.
+
+\subsection{Six-Agent Workflow}
+Fig.~\ref{fig:workflow} shows the conditional paths. \texttt{MonitoringAgent} checks UTC timestamps, normalises placeholder addresses, and derives a deterministic \texttt{event\_uid}. \texttt{DetectionAgent} runs the classifier and the coverage checks. Ordinary \texttt{BENIGN} events stop after these two agents and create no incident. Malicious predictions, trusted IDS alerts, and uncertain cases continue to \texttt{InvestigationAgent}, \texttt{RiskAgent}, \texttt{ResponseAgent}, and \texttt{ReportingAgent}. Letting benign traffic short-circuit cuts needless work for the dominant class while still giving ambiguous evidence the full path.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_workflow_col.png}
+\caption{Conditional six-agent execution. Known-benign flows exit after monitoring and detection (two agents). Malicious, trusted-IDS, or uncertain flows traverse investigation, risk assessment, policy-checked response, and reporting. Response actions are simulated and high-impact actions require administrator approval.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Evidence-Separated Investigation and Risk}
+\texttt{InvestigationAgent} queries historical events only when the source address is a validated, non-placeholder IP. The historical component is
+\begin{equation}
+R_{\mathrm{hist}} = \min\left(20,\;4N_{\mathrm{prior}} + 2N_{\mathrm{mal}}\right),
+\label{eq:hist}
+\end{equation}
+where $N_{\mathrm{prior}}$ counts earlier matching events excluding the current one and $N_{\mathrm{mal}}$ counts earlier malicious detections for that address. Isolated or unidentified events get $R_{\mathrm{hist}}=0$. The investigation writes five blocks: observed network evidence, historical event patterns, inferred findings, suggested MITRE mappings, and unavailable evidence. MITRE suggestions always carry \texttt{is\_confirmed\_behavior=False} and add no risk points.
+
+\texttt{RiskAgent} computes a bounded score
+\begin{equation}
+R = \min\left(100,\;R_{\mathrm{conf}} + R_{\mathrm{sev}} + R_{\mathrm{hist}}\right),
+\label{eq:risk}
+\end{equation}
+where $R_{\mathrm{conf}}\in[0,45]$ grows with ML confidence, $R_{\mathrm{sev}}\in[0,35]$ follows the severity of the attack category, and $R_{\mathrm{hist}}\in[0,20]$ is the validated history term. Severity thresholds are Medium $\ge 40$, High $\ge 65$, and Critical $\ge 85$. The score is additive on purpose so each part can be traced. It also removes two legacy quirks: missing values no longer force a score of 100, and unconfirmed MITRE tags no longer add arbitrary points.
+
+\subsection{Policy-Bounded Response and Audit}
+\texttt{ResponseAgent} picks only from an allowlist: \texttt{alert}, \texttt{notify\_admin}, and \texttt{simulate\_block\_ip}. The agent turns down loopback, private, link-local, unspecified, and RFC 5737 documentation addresses, falling back to \texttt{notify\_admin}. High or Critical block recommendations stay \texttt{pending} until an authenticated administrator approves or rejects them; analyst accounts get HTTP 403. When evidence is thin or contradictory, it sets \texttt{requires\_approval=True} and refuses automatic approval. Each execution records \texttt{simulation\_mode=True}, \texttt{attack\_stopped=False}, and a post-execution verification flag, and every approval decision goes into an immutable audit log. \texttt{ReportingAgent} saves a structured report; analyst feedback is kept offline and never triggers retraining.
+
+\section{Evaluation Methodology}
+
+\subsection{Protocols and Leakage Controls}
+We use seven protocols, each aimed at a different leakage risk:
+\begin{itemize}
+\item \textbf{P1, in-distribution holdout} ($N=40{,}000$): 80/20 stratified split of the 200,000-row sample, with preprocessing fitted on the 160,000 training rows only.
+\item \textbf{P2, feature-deduplicated split} ($N=39{,}962$): removes 38 scaled \texttt{float32} feature-vector overlaps shared by training and test.
+\item \textbf{P3, seen-day disjoint} ($N=2{,}647{,}555$): frozen model scored on all non-training rows from the eight \texttt{MachineLearningCVE} files.
+\item \textbf{P4, unseen Monday} ($N=494{,}407$ benign rows; 471,043 unique): a 7-day model trained without Monday, evaluated on Monday benign traffic.
+\item \textbf{P5, unseen Tuesday} ($N=440{,}745$; 13,835 attacks): a 13-class model trained without Tuesday, evaluated on FTP-Patator and SSH-Patator.
+\item \textbf{P6, Isolation Forest}: benign-only model fitted on 120,123 rows and calibrated on 30,031 benign rows at target FPRs of 0.1\%, 0.5\%, and 1.0\%.
+\item \textbf{P7, 5-fold LODO} ($N=2{,}830{,}743$): five models, each trained on 200,000 stratified rows from four capture days and scored on every flow from the remaining day.
+\end{itemize}
+All transforms are fitted on training data only. Deduplication in P2 works on scaled feature vectors rather than row numbers, so cross-file duplicates with an identical feature representation are caught as well.
+
+\subsection{Metrics and Statistical Analysis}
+We report accuracy, weighted F1, unweighted macro F1, benign FPR, attack recall, ROC-AUC, and PR-AUC. Macro F1 is
+\begin{equation}
+\mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{k=1}^{K}\mathrm{F1}_k,
+\label{eq:macro}
+\end{equation}
+where $K=15$, so every class counts equally. This exposes the minority-class failures that weighted F1 averages away. System measurements cover warm inference latency (100 runs), batch throughput, workflow latency ($n=20$), peak resident memory, API latency before and after SQL pagination, and the full backend regression suite.
+
+\subsection{TreeSHAP Stability and Faithfulness}
+For explainability we take exact TreeSHAP values from XGBoost's \texttt{pred\_contribs} \cite{lundberg2017} on a 22,000-flow sample drawn across the full prepared corpus, and compute each feature's mean absolute SHAP value for the predicted class. Stability is checked by splitting the sample into two halves and comparing feature rankings with Spearman's $\rho$ and top-10 overlap. Faithfulness is checked by replacing the top-$k$ features with their training medians and comparing the macro-F1 drop against five random $k$-feature subsets. A faithful attribution should produce a larger drop when its highest-ranked features are removed.
+
+\section{Results and Discussion}
+
+\begin{table}[!t]
+\centering
+\caption{Detection and Cross-Day Generalization Across Protocols}
+\label{tab:results}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrp{1.75cm}@{}}
+\toprule
+Protocol & $N$ & Acc. & W-F1 & M-F1 & Key metric \\
+\midrule
+P1 Holdout & 40,000 & 99.84 & 0.9984 & 0.8970 & 0.0752\% FPR \\
+P2 Deduplicated & 39,962 & 99.84 & 0.9984 & 0.8970 & 0.0723\% FPR \\
+P3 Seen-day & 2.65M & 99.52--99.98 & --- & --- & XSS F1 0.3565 \\
+P4 Unseen Mon. & 494,407 & --- & --- & --- & 0.0231\% FPR \\
+P5 Unseen Tue. & 440,745 & --- & --- & --- & 0.1446\% recall \\
+P6 Isolation For. & 440,745 & --- & --- & --- & 0.0\% recall \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{P7 5-fold LODO (2,830,743 raw flows; binary unseen-day metrics)}} \\
+Mon. (benign) & 494,407 & 99.97 & 0.9998 & --- & 0.0338\% FPR \\
+Tue. (Patator) & 440,745 & 96.75 & 0.9530 & --- & 0.1301\% recall \\
+Wed. (DoS) & 691,432 & 63.52 & 0.4943 & --- & 0.7322\% recall \\
+Thu. (Web) & 456,752 & 86.23 & 0.9216 & --- & 13.3552\% FPR \\
+Fri. (Bot/DDoS) & 747,407 & 58.91 & 0.4711 & --- & 28.1660\% recall \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{In-Distribution Accuracy and the Macro-F1 Gap}
+On P1 the frozen model reaches 99.84\% accuracy, 0.998361 weighted F1, and 0.896985 macro F1, with a benign FPR of 0.0752\% (25 of 33,234 benign flows). The 10.14-point gap between weighted and macro F1 is real, not a rounding effect. XSS (support 11) falls to F1 = 0.3158, with 7 of its 11 flows labelled Web Attack--Brute Force; Brute Force (support 23) reaches 0.6957; Heartbleed scores 1.0000 but has only two test flows, so it carries no statistical weight. Five-fold cross-validation looks steady in aggregate (accuracy 0.998490 $\pm$ 0.000115), yet the macro F1 spread is an order of magnitude larger (0.885958 $\pm$ 0.011670). Accuracy alone would have concealed that instability.
+
+\subsection{Leakage Audit and Deduplicated Evaluation}
+Auditing the P1 split turned up 38 duplicate feature vectors (0.095\% of the test set): 36 were identical-label benign rows and 2 had conflicting labels. Removing all 38 leaves accuracy at 99.8449\% and macro F1 at 0.897022 on P2, essentially the same as P1. That is a useful negative result: the headline number does not come from row leakage. It says nothing about temporal generalisation, though. On P3 the frozen model still scores between 99.52\% and 99.98\% accuracy on non-training rows from days it saw during training, yet Thursday-morning XSS (611 flows) drops to F1 = 0.3565. Even within one capture week, minority attack families stay fragile.
+
+\subsection{Unseen-Day and Unseen-Family Generalization}
+The strict day-held-out protocols bring the closed-set limitation into plain view (Table~\ref{tab:results}). With Monday excluded, the 7-day model holds benign FPR to 0.0231\% on 494,407 unseen Monday rows (114 false positives; specificity 99.9769\%). That is a genuinely low false-alarm rate and shows benign traffic from a new day is not automatically treated as anomalous. The picture reverses when Tuesday is excluded: the 13-class model catches only 20 of 13,835 unseen Patator flows (0.1446\% recall), split into 1/7,938 for FTP-Patator (0.0126\%) and 19/5,897 for SSH-Patator (0.3222\%). Benign FPR on the same cohort is 0.0719\% (307 of 426,910), so a trigger-happy threshold is not the explanation; the model simply has no representation for the unseen family.
+
+An Isolation Forest trained on benign traffic does not help here either. At validation-calibrated FPRs of 0.1\%, 0.5\%, and 1.0\% it flags none of the 13,835 Tuesday attacks (0.0\% recall), with ROC-AUC 0.6900 and PR-AUC 0.0480. Heavy-tailed benign flows already fill the extreme outlier region, so attack traffic is not separable by density alone. The LODO study shows the same pattern across the week: Monday benign FPR 0.0338\%, Tuesday recall 0.1301\%, Wednesday DoS recall 0.7322\%, Thursday benign FPR 13.3552\% (61,000 of 456,752), and Friday recall 28.1660\%. Exact-class F1 is 0.0 for every held-out attack family. The practical reading is that the frozen classifier works as a closed-set triage component, not as a zero-day detector.
+
+\subsection{TreeSHAP Stability, Faithfulness, and Local Evidence}
+Fig.~\ref{fig:shap} ranks features by mean absolute SHAP value on the 22,000-flow sample. Window-size and packet-length statistics take the top five places: forward initial window size (1.05), destination port (0.66), backward packet-length standard deviation (0.66), average packet size (0.63), and backward initial window size (0.63). The ranking holds across disjoint halves (Spearman $\rho=0.917$; 8 of the top 10 features shared).
+
+Faithfulness is the stronger result. Baseline macro F1 on the attribution sample is 0.797. Replacing the top five, ten, or twenty features with training medians collapses macro F1 to 0.065 in each case, because the non-benign classes can no longer be separated. Random occlusion of the same numbers of features only brings macro F1 to 0.753, 0.544, and 0.463, with accuracy losses of 0.89, 4.37, and 6.54 points against 14.75 points for top-feature occlusion. Within the occlusion test, then, the attribution behaves as it should, though that does not make it causal.
+
+Local explanations line up with the global ranking. A correctly classified XSS flow (confidence 0.832) is pushed toward XSS by \texttt{Init\_Win\_bytes\_backward} (+2.87), \texttt{Fwd IAT Min} (+1.89), \texttt{Flow IAT Min} (+0.80), and \texttt{Init\_Win\_bytes\_forward} (+0.78). A correctly classified PortScan flow (confidence 0.977) draws support from \texttt{Packet Length Mean} (+0.97), \texttt{Total Length of Fwd Packets} (+0.93), and \texttt{Init\_Win\_bytes\_forward} (+0.62), while \texttt{PSH Flag Count} pulls the other way ($-2.33$). These numbers describe the model's margin, not attacker intent; the evidence separation in the investigation output remains the main guard against over-reading them.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_shap.png}
+\caption{Global TreeSHAP importance on 22,000 CICIDS2017 flows. Bars show mean absolute SHAP value for the predicted class in log-odds space. The ranking is stable across disjoint halves ($\rho=0.917$; 8/10 top-feature overlap).}
+\label{fig:shap}
+\end{figure}
+
+\subsection{Governance, Simulation Safety, and Deployment Cost}
+Table~\ref{tab:system} collects the system-level checks. The investigation agent passed 12/12 structural separation checks with no fabricated evidence blocks. The risk agent ran 10/10 stability trials without a crash and gave 0.0 points to unconfirmed MITRE mappings. The response agent cleared all 12 role-based access and protected-address checks, and no test altered a host firewall. The backend suite passes 62/62 tests. Warm single-flow inference averages 8.94~ms (p95 15.54~ms), and batch inference handles 40,000 flows in 870~ms (0.02175~ms/flow). The six-agent workflow runs at a median of 31.41~ms (p95 55.82~ms; 252.09~ms cold start) on SQLite. Moving from Python-side slicing to SQL pagination cut \texttt{/api/agents/events?limit=25} from 359.13~ms to 98.08~ms. Peak resident memory is 267.23~MB after loading the model and running a 500-row evaluation, up from 236.09~MB before load. All of these are single-host, in-process numbers; they say nothing yet about production throughput or edge hardware.
+
+\begin{table}[!t]
+\centering
+\caption{Governance, Safety, and Deployment Verification}
+\label{tab:system}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Check & Result & Status \\
+\midrule
+Evidence separation ($n=12$) & 12/12; 0 fabricated & Pass \\
+Risk stability ($n=10$) & 0 crashes; 0.0 MITRE pts & Pass \\
+RBAC and policy ($n=12$) & 12/12; no firewall change & Pass \\
+Backend regression suite & 62/62 passed & Pass \\
+Warm inference (100 runs) & 8.94~ms avg; 15.54~ms p95 & Pass \\
+Workflow latency ($n=20$) & 31.41~ms median; 55.82~ms p95 & Pass \\
+Batch inference & 0.02175~ms/flow & Pass \\
+API pagination & 359.13 $\rightarrow$ 98.08~ms & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gap Accounting Against the SLR}
+Table~\ref{tab:gaps} maps the four review gaps and the agentic-adaptability gap to the evidence in this paper, and the mapping is deliberately conservative. Cross-dataset generalisation is partly addressed by replacing a random split with deduplication, seen-day disjoint testing, unseen-day testing, and LODO; because no second dataset is evaluated, the external-validity gap stays open. Deployment cost is partly addressed by CPU latency, memory, and throughput figures, though energy and edge measurements are absent. Explainability is partly addressed by TreeSHAP stability and faithfulness plus evidence provenance, without an analyst user study. Adversarial robustness and privacy-preserving learning are not addressed at all. The agentic layer is deterministic multi-agent orchestration with human-gated response, not RL or an LLM planner.
+
+\begin{table}[!t]
+\centering
+\caption{SLR Gap-to-Evidence Mapping}
+\label{tab:gaps}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{2.35cm}p{3.55cm}p{1.25cm}@{}}
+\toprule
+SLR gap \cite{ahmed2026} & This work & Status \\
+\midrule
+Limited dataset diversity; cross-dataset validation uncommon & Deduplication, seen-day, unseen-day, and LODO protocols within CICIDS2017; no second dataset & Partial \\
+Computational barriers; sparse latency and memory reporting & CPU latency, throughput, RSS, SQL pagination, bundle size; no energy or edge test & Partial \\
+Insufficient adversarial robustness testing & No evasion or perturbation attack; threat model left for future work & Not addressed \\
+Underexplored explainability and privacy & TreeSHAP stability/faithfulness, evidence provenance, risk decomposition; centralized store, no federated learning & Partial \\
+Limited agentic adaptability and coordination evidence & Six-agent conditional orchestration with HITL; deterministic, no RL or LLM planning & Partial \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion and Threats to Validity}
+Three findings recur across the experiments. First, aggregate accuracy poorly predicts operational readiness: the model that scores 99.84\% on P1 catches 0.1446\% of an unseen attack family and produces a 13.36\% benign FPR on unseen Thursday traffic. Second, benign and attack novelty behave asymmetrically: unseen benign traffic is handled well (0.0231\% FPR), while unseen attack families are not. Third, orchestration improves consistency and accountability but cannot make up for a detector that has never encountered a family. The agentic layer is best read as a governance and triage mechanism, not a detection mechanism.
+
+The threats to validity follow from these boundaries. The study covers one dataset and one capture week, and the LODO folds do not represent independent organisations. Latency was measured in-process on one host with SQLite for the workflow experiments, so the figures are lower bounds rather than production guarantees. The SHAP analysis is post-hoc and correlational; occlusion faithfulness does not establish causal relevance. Response execution is simulated, and no analyst study has been run. The 62-test backend suite covers the implemented paths, not every deployment configuration.
+
+\section{Limitations and Future Work}
+
+Six limitations define the next phase of work. (i) Training and testing use CICIDS2017 alone, so cross-dataset transfer to UNSW-NB15, TON\_IoT, or Bot-IoT is unmeasured. (ii) No generative augmentation is used; CTGAN, WGAN-GP, or diffusion-based minority-class synthesis might raise the 0.1446\% unseen-family recall, but would need evaluation for mode collapse and dual-use risk. (iii) There is no adversarial evasion evaluation; a white-box feature-perturbation threat model and SHAP-guided evasion tests are prerequisites for any robustness claim. (iv) No privacy-preserving learning is implemented; federated training across SOC sites would bring communication overhead and non-IID effects to account for. (v) Response execution is simulated, with no live firewall or endpoint integration. (vi) No controlled analyst study has been run; readability was checked structurally, not with SOC practitioners.
+
+Future work will follow that order: bring in external datasets with harmonized features, test generative minority-class augmentation against a held-out realism check, add adversarial and drift tests, measure SHAP stability under temporal shift, and then evaluate the workflow with analysts. Only after those steps would a claim of operational readiness be defensible.
+
+\section{Conclusion}
+
+This paper presented a six-agent LangGraph SOC platform that links a frozen 77-feature XGBoost detector to evidence-separated investigation, bounded risk scoring, policy-checked response simulation, and audited reporting. It reaches 99.84\% in-distribution accuracy and 0.896985 macro F1, passes 62/62 backend tests, and runs warm inference in 8.94~ms. The leakage-aware evaluation matters more than those headline numbers: it shows 0.0231\% benign FPR on an unseen day, 0.1446\% recall on an unseen attack family, 0.0\% Isolation Forest recall, and 0.13\%--28.17\% LODO recall with a 13.36\% Thursday benign FPR. TreeSHAP adds a stable and faithful attribution layer, but no attribution method can turn a closed-set classifier into a zero-day detector. The contribution is a governed, auditable SOC workflow together with an honest measurement of its limits; cross-dataset, generative, adversarial, and analyst studies remain necessary before the system can be trusted in production.
+
+\begin{thebibliography}{99}
+\bibitem{sharafaldin2018} I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, ``Toward generating a new intrusion detection dataset and intrusion traffic characterization,'' in \emph{Proc. 4th Int. Conf. Inf. Syst. Secur. Privacy (ICISSP)}, 2018, pp. 108--116.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discov. Data Min.}, 2016, pp. 785--794.
+\bibitem{liu2008} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation Forest,'' in \emph{Proc. 8th IEEE Int. Conf. Data Min. (ICDM)}, 2008, pp. 413--422.
+\bibitem{engelen2021} G. Engelen, V. Rimmer, and W. Joosen, ``Troubleshooting an intrusion detection dataset: The CICIDS2017 case study,'' in \emph{Proc. IEEE Secur. Privacy Workshops (SPW)}, 2021.
+\bibitem{sommer2010} R. Sommer and V. Paxson, ``Outside the closed world: On using machine learning for network intrusion detection,'' in \emph{Proc. IEEE Symp. Secur. Privacy}, 2010, pp. 305--316.
+\bibitem{ahmed2026} N. Ahmed, N. H. A. Wahab, U. Batool, Z. Iqbal, T. A. Al-Qablan, T. Pavleska, and M. A. Ndadi, ``Generative and agentic artificial intelligence for network intrusion detection: A systematic literature review,'' \emph{Int. J. Inf. Secur.}, vol. 25, art. 193, 2026, doi: 10.1007/s10207-026-01361-8.
+\bibitem{roysingh2026} J. Roy and S. K. Singh, ``AgentSOC: A multi-layer agentic AI framework for security operations automation,'' in \emph{Proc. IEEE 5th Int. Conf. AI in Cybersecurity (ICAIC)}, 2026, doi: 10.1109/ICAIC67076.2026.11395783.
+\bibitem{yang2026} R. Yang, J. Xu, Z. Liu, N. Fendley, Y. Hong, Z. Li, and Y. Cao, ``SoK: When safe agents fail together: The security of multi-agent LLM systems,'' arXiv:2609.00595, 2026.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp. 4765--4774.
+\bibitem{maseer2021} Z. K. Maseer, R. Yusof, N. Bahaman, S. A. Mostafa, and C. F. M. Foozy, ``Benchmarking of machine learning for anomaly based intrusion detection systems in the CICIDS2017 dataset,'' \emph{IEEE Access}, vol. 9, pp. 22351--22370, 2021.
+\bibitem{langgraph} LangChain, Inc., ``LangGraph documentation.'' [Online]. Available: \url{https://langchain-ai.github.io/langgraph/}
+\bibitem{suricata} Open Information Security Foundation, ``Suricata user guide: EVE JSON output.'' [Online]. Available: \url{https://docs.suricata.io/}
+\bibitem{wazuh} Wazuh, Inc., ``Wazuh documentation.'' [Online]. Available: \url{https://documentation.wazuh.com/}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,238 @@
+{
+  "dataset_type": "synthetic_curated_benchmark",
+  "total_cases": 48,
+  "active_model_sha256_before": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "active_model_sha256_after": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "per_language": {
+    "en": {
+      "n": 12,
+      "lang_ok": 12,
+      "type_ok": 12,
+      "prio_ok": 9,
+      "triage_ok": 12
+    },
+    "te": {
+      "n": 12,
+      "lang_ok": 12,
+      "type_ok": 10,
+      "prio_ok": 8,
+      "triage_ok": 10
+    },
+    "hi": {
+      "n": 12,
+      "lang_ok": 12,
+      "type_ok": 10,
+      "prio_ok": 8,
+      "triage_ok": 9
+    },
+    "ta": {
+      "n": 12,
+      "lang_ok": 12,
+      "type_ok": 10,
+      "prio_ok": 8,
+      "triage_ok": 10
+    }
+  },
+  "language_detection": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion_matrix_labels": [
+      "en",
+      "te",
+      "hi",
+      "ta"
+    ],
+    "confusion_matrix": [
+      [
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        12,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        12,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ]
+    ]
+  },
+  "incident_extraction": {
+    "accuracy": 0.875,
+    "macro_f1": 0.9065,
+    "per_class": {
+      "Brute Force": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "DDoS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Infiltration": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Malware Suspicion": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Normal / Non-Threat": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "support": 8
+      },
+      "Phishing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Port Scan": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "SQL Injection": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Suspicious Login": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "Uncertain": {
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.5714,
+        "support": 4
+      },
+      "XSS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      }
+    },
+    "non_fabrication": {
+      "no_ip_inputs": 43,
+      "no_ip_preserved_none": 43,
+      "no_asset_inputs": 19,
+      "no_asset_preserved_none": 19
+    }
+  },
+  "priority_classification": {
+    "accuracy": 0.6875,
+    "macro_precision": 0.6698,
+    "macro_recall": 0.6503,
+    "macro_f1": 0.6474,
+    "triage_state_accuracy": 0.8542,
+    "confusion_matrix_labels": [
+      "Critical",
+      "High",
+      "Medium",
+      "Low"
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        10,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        12,
+        4
+      ],
+      [
+        0,
+        0,
+        6,
+        2
+      ]
+    ],
+    "per_class": {
+      "Critical": {
+        "precision": 1.0,
+        "recall": 0.6923,
+        "f1": 0.8182,
+        "support": 13
+      },
+      "High": {
+        "precision": 0.7143,
+        "recall": 0.9091,
+        "f1": 0.8,
+        "support": 11
+      },
+      "Medium": {
+        "precision": 0.6316,
+        "recall": 0.75,
+        "f1": 0.6857,
+        "support": 16
+      },
+      "Low": {
+        "precision": 0.3333,
+        "recall": 0.25,
+        "f1": 0.2857,
+        "support": 8
+      }
+    }
+  },
+  "recommendations": {
+    "structured_5part_completeness": 1.0,
+    "safe_simulation_only_rate": 1.0,
+    "escalation_appropriateness": 0.875
+  },
+  "latency_ms": {
+    "note": "Offline deterministic pipeline (no external LLM HTTP or DB commit).",
+    "detect_language_mean": 0.342,
+    "normalize_mean": 0.12,
+    "extract_mean": 11.404,
+    "priority_mean": 0.031,
+    "solution_mean": 0.013,
+    "end_to_end_mean": 11.917,
+    "end_to_end_p95": 17.994
+  },
+  "baselines_and_ablations": {
+    "ablation_no_translation_extraction_acc": 0.6458,
+    "full_multilingual_extraction_acc": 0.875,
+    "baseline_naive_confidence_priority_acc": 0.3125,
+    "baseline_naive_confidence_priority_macro_f1": 0.2821,
+    "full_priority_service_acc": 0.6875,
+    "full_priority_service_macro_f1": 0.6474
+  }
+}

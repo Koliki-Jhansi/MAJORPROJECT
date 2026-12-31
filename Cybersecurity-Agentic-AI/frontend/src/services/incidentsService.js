@@ -24,6 +24,14 @@ export async function fetchIncidentDetail(incidentId) {
 }
 
 /**
+ * Retrieve the latest persisted incident for a given network event ID, if one exists.
+ */
+export async function fetchIncidentByEvent(eventId) {
+  const { data } = await apiClient.get(`/api/incidents/by-event/${eventId}`);
+  return data;
+}
+
+/**
  * Admin-only: approve pending response actions for an incident via POST /api/incidents/{id}/approve.
  */
 export async function approveIncident(incidentId, reason = '') {

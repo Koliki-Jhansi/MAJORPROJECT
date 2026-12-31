@@ -1,0 +1,175 @@
+{
+  "n": 22000,
+  "accuracy": 0.9857272727272727,
+  "macro_f1": 0.7971106228547828,
+  "stability_spearman": 0.9170492153304153,
+  "top10_overlap": 0.8,
+  "faithfulness": [
+    {
+      "k": 5,
+      "top_acc": 0.8381818181818181,
+      "top_macro_f1": 0.06514059629786632,
+      "rand_acc_mean": 0.9768454545454546,
+      "rand_acc_std": 0.007100378292797269,
+      "rand_macro_f1_mean": 0.7529874294018851,
+      "rand_macro_f1_std": 0.02423919585026061,
+      "top_acc_drop": 0.14754545454545454,
+      "rand_acc_drop": 0.008881818181818102
+    },
+    {
+      "k": 10,
+      "top_acc": 0.8381818181818181,
+      "top_macro_f1": 0.06514059629786632,
+      "rand_acc_mean": 0.9420363636363636,
+      "rand_acc_std": 0.025016183191838126,
+      "rand_macro_f1_mean": 0.5439092953152633,
+      "rand_macro_f1_std": 0.17217237902722743,
+      "top_acc_drop": 0.14754545454545454,
+      "rand_acc_drop": 0.043690909090909114
+    },
+    {
+      "k": 20,
+      "top_acc": 0.8381818181818181,
+      "top_macro_f1": 0.06514059629786632,
+      "rand_acc_mean": 0.9203727272727272,
+      "rand_acc_std": 0.03494270871815725,
+      "rand_macro_f1_mean": 0.4634459519738792,
+      "rand_macro_f1_std": 0.16277028163726345,
+      "top_acc_drop": 0.14754545454545454,
+      "rand_acc_drop": 0.06535454545454544
+    }
+  ],
+  "local": [
+    {
+      "true": "PortScan",
+      "predicted": "PortScan",
+      "confidence": 0.9771753549575806,
+      "base_value": 2.573728084564209,
+      "top": [
+        {
+          "feature": "PSH Flag Count",
+          "shap": -2.330612897872925,
+          "value": 1.0
+        },
+        {
+          "feature": "Packet Length Mean",
+          "shap": 0.9712917804718018,
+          "value": 2.0
+        },
+        {
+          "feature": "Total Length of Fwd Packets",
+          "shap": 0.9339634776115417,
+          "value": 0.0
+        },
+        {
+          "feature": "Init_Win_bytes_forward",
+          "shap": 0.6227896213531494,
+          "value": 29200.0
+        },
+        {
+          "feature": "Flow Bytes/s",
+          "shap": 0.505403995513916,
+          "value": 142857.1429
+        },
+        {
+          "feature": "Packet Length Std",
+          "shap": 0.41191309690475464,
+          "value": 3.464101615
+        }
+      ]
+    },
+    {
+      "true": "Web Attack - XSS",
+      "predicted": "Web Attack - XSS",
+      "confidence": 0.8323890566825867,
+      "base_value": -1.5539803504943848,
+      "top": [
+        {
+          "feature": "Init_Win_bytes_backward",
+          "shap": 2.872410297393799,
+          "value": 28960.0
+        },
+        {
+          "feature": "Fwd IAT Min",
+          "shap": 1.8855445384979248,
+          "value": 880.0
+        },
+        {
+          "feature": "Flow IAT Min",
+          "shap": 0.8007321953773499,
+          "value": 128.0
+        },
+        {
+          "feature": "Init_Win_bytes_forward",
+          "shap": 0.7813151478767395,
+          "value": 29200.0
+        },
+        {
+          "feature": "min_seg_size_forward",
+          "shap": -0.7476699352264404,
+          "value": 32.0
+        },
+        {
+          "feature": "Max Packet Length",
+          "shap": 0.379229873418808,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "true": "BENIGN",
+      "predicted": "BENIGN",
+      "confidence": 0.9989936947822571,
+      "base_value": 6.023699760437012,
+      "top": [
+        {
+          "feature": "Init_Win_bytes_backward",
+          "shap": -0.9172182679176331,
+          "value": 229.0
+        },
+        {
+          "feature": "Bwd Packet Length Std",
+          "shap": 0.8634889721870422,
+          "value": 0.0
+        },
+        {
+          "feature": "Bwd Header Length",
+          "shap": 0.31471189856529236,
+          "value": 40.0
+        },
+        {
+          "feature": "URG Flag Count",
+          "shap": 0.26526132225990295,
+          "value": 1.0
+        },
+        {
+          "feature": "Fwd Header Length",
+          "shap": 0.25728386640548706,
+          "value": 20.0
+        },
+        {
+          "feature": "min_seg_size_forward",
+          "shap": 0.24628597497940063,
+          "value": 20.0
+        }
+      ]
+    }
+  ],
+  "classes": [
+    "BENIGN",
+    "Bot",
+    "DDoS",
+    "DoS GoldenEye",
+    "DoS Hulk",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "FTP-Patator",
+    "Heartbleed",
+    "Infiltration",
+    "PortScan",
+    "SSH-Patator",
+    "Web Attack - Brute Force",
+    "Web Attack - Sql Injection",
+    "Web Attack - XSS"
+  ]
+}

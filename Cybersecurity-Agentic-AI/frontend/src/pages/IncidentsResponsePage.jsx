@@ -1,22 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
+  RefreshCw,
   Search,
   Shield,
   ShieldAlert,
   ShieldCheck,
-  UploadCloud,
 } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 import { extractApiError } from '../services/apiClient';
 import { fetchProcessedAgentEvents } from '../services/agentsService';
+import { analyzeIncidentText, fetchResponseGuide } from '../services/detectionService';
 import {
-  fetchModelFeatures,
-  fetchResponseGuide,
-  generateManualResponseGuide,
-  uploadManualCsvForResponseGuide,
-} from '../services/detectionService';
+  approveIncident,
+  fetchIncidentByEvent,
+  rejectIncident,
+} from '../services/incidentsService';
+
+const EVENT_PAGE_SIZE = 25;
 
 function severityBadgeClass(severity) {
   const s = (severity || '').toLowerCase();
@@ -45,52 +48,64 @@ function formatPercent(value) {
   return `${(Number(value) * 100).toFixed(1)}%`;
 }
 
-function formatValidationError(err) {
-  const detail = err?.response?.data?.detail;
-  if (detail && typeof detail === 'object') {
-    const missing = Array.isArray(detail.missing_features) ? detail.missing_features : [];
-    const msg = detail.message || 'Incomplete network-flow features.';
-    return { message: msg, missingFeatures: missing };
-  }
-  return { message: extractApiError(err), missingFeatures: [] };
-}
-
 export default function IncidentsResponsePage() {
+  const { user: currentUser } = useAuth();
+  const isAdmin = (currentUser?.role || '').toLowerCase() === 'admin';
   const [searchParams, setSearchParams] = useSearchParams();
   const urlEventId = searchParams.get('eventId') || '';
 
   const [activeTab, setActiveTab] = useState('existing'); // 'existing' | 'manual'
 
-  // Existing Event state
-  const [eventSearch, setEventSearch] = useState('');
+  // Existing Event state (paginated server-side)
   const [classifiedEvents, setClassifiedEvents] = useState([]);
+  const [eventsTotal, setEventsTotal] = useState(0);
+  const [eventsOffset, setEventsOffset] = useState(0);
+  const [eventsClassification, setEventsClassification] = useState('all');
+  const [eventsSearch, setEventsSearch] = useState('');
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState('');
+
   const [selectedEventId, setSelectedEventId] = useState(urlEventId);
-
-  // Manual Event state (77-feature XGBoost schema)
-  const [modelFeatures, setModelFeatures] = useState([]);
-  const [featureSearch, setFeatureSearch] = useState('');
-  const [manualMeta, setManualMeta] = useState({
-    source_ip: '',
-    destination_ip: '',
-    protocol: 'TCP',
-    destination_port: '',
-  });
-  const [manualFeatureValues, setManualFeatureValues] = useState({});
-
-  // Shared response guide & validation state
   const [guide, setGuide] = useState(null);
+  const [incidentDetail, setIncidentDetail] = useState(null);
+  const [decisionBusy, setDecisionBusy] = useState(false);
+  const [decisionNotice, setDecisionNotice] = useState('');
+  const [decisionError, setDecisionError] = useState('');
+  const [rejectReason, setRejectReason] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorInfo, setErrorInfo] = useState(null); // { message, missingFeatures }
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Manual Testing state (single text description input + Run Test button via separate NLP API)
+  const [testText, setTestText] = useState('');
+  const [manualResult, setManualResult] = useState(null);
+  const [manualLoading, setManualLoading] = useState(false);
+
+  const loadClassifiedEvents = useCallback(
+    async (targetOffset = eventsOffset) => {
+      setEventsLoading(true);
+      setEventsError('');
+      try {
+        const res = await fetchProcessedAgentEvents({
+          classification: eventsClassification,
+          search: eventsSearch,
+          limit: EVENT_PAGE_SIZE,
+          offset: targetOffset,
+        });
+        setClassifiedEvents(res.items || []);
+        setEventsTotal(res.total ?? 0);
+      } catch (err) {
+        setEventsError(extractApiError(err));
+        setClassifiedEvents([]);
+      } finally {
+        setEventsLoading(false);
+      }
+    },
+    [eventsOffset, eventsClassification, eventsSearch]
+  );
 
   useEffect(() => {
-    fetchProcessedAgentEvents({ limit: 2000, offset: 0 })
-      .then((res) => setClassifiedEvents(res.items || []))
-      .catch(() => {});
-
-    fetchModelFeatures()
-      .then((res) => setModelFeatures(res.feature_columns || []))
-      .catch(() => {});
-  }, []);
+    loadClassifiedEvents(eventsOffset);
+  }, [eventsOffset, loadClassifiedEvents]);
 
   useEffect(() => {
     if (!urlEventId) return;
@@ -99,56 +114,74 @@ export default function IncidentsResponsePage() {
     loadExistingGuide(urlEventId);
   }, [urlEventId]);
 
-  const filteredExistingEvents = useMemo(() => {
-    const q = eventSearch.trim().toLowerCase();
-    const list = !q
-      ? classifiedEvents
-      : classifiedEvents.filter((evt) =>
-          `${evt.event_id} ${evt.event_uid} ${evt.predicted_attack_type} ${evt.classification_label} ${evt.source_ip} ${evt.destination_ip} ${evt.severity}`
-            .toLowerCase()
-            .includes(q)
-        );
-    // Keep malicious events easy to reach at the top while preserving all classified events
-    return [...list].sort((a, b) => {
-      const aMal = a.is_malicious ? 1 : 0;
-      const bMal = b.is_malicious ? 1 : 0;
-      if (aMal !== bMal) return bMal - aMal;
-      return b.event_id - a.event_id;
-    });
-  }, [classifiedEvents, eventSearch]);
-
-  const filteredModelFeatures = useMemo(() => {
-    const q = featureSearch.trim().toLowerCase();
-    if (!q) return modelFeatures;
-    return modelFeatures.filter((name) => name.toLowerCase().includes(q));
-  }, [modelFeatures, featureSearch]);
-
-  const populatedManualCount = useMemo(
-    () =>
-      modelFeatures.filter((col) => {
-        const val = manualFeatureValues[col];
-        return val !== undefined && val !== null && String(val).trim() !== '';
-      }).length,
-    [modelFeatures, manualFeatureValues]
-  );
-
   async function loadExistingGuide(idValue) {
     const parsedId = Number(idValue);
     if (!Number.isInteger(parsedId) || parsedId <= 0) {
-      setErrorInfo({ message: 'Please select a valid Event ID.', missingFeatures: [] });
+      setErrorMsg('Please select a valid Event ID.');
       setGuide(null);
+      setIncidentDetail(null);
       return;
     }
     setLoading(true);
-    setErrorInfo(null);
+    setErrorMsg('');
+    setDecisionNotice('');
+    setDecisionError('');
     try {
-      const data = await fetchResponseGuide(parsedId);
+      const [data, incRes] = await Promise.all([
+        fetchResponseGuide(parsedId),
+        fetchIncidentByEvent(parsedId).catch(() => ({ found: false, incident: null })),
+      ]);
       setGuide(data);
+      setIncidentDetail(incRes?.found ? incRes.incident : null);
     } catch (err) {
-      setErrorInfo(formatValidationError(err));
+      setErrorMsg(extractApiError(err));
       setGuide(null);
+      setIncidentDetail(null);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleAdminApprove() {
+    if (!incidentDetail?.id) return;
+    setDecisionBusy(true);
+    setDecisionError('');
+    setDecisionNotice('');
+    try {
+      const res = await approveIncident(incidentDetail.id, 'Approved via Incident Response console');
+      setDecisionNotice(
+        res.simulation_notice ||
+          'Approved and executed in simulation mode only (no live firewall or OS changes).'
+      );
+      const incRes = await fetchIncidentByEvent(Number(selectedEventId));
+      setIncidentDetail(incRes?.found ? incRes.incident : null);
+    } catch (err) {
+      setDecisionError(extractApiError(err));
+    } finally {
+      setDecisionBusy(false);
+    }
+  }
+
+  async function handleAdminReject(e) {
+    e.preventDefault();
+    if (!incidentDetail?.id) return;
+    if (!rejectReason.trim()) {
+      setDecisionError('Please provide a reason before rejecting the recommendation.');
+      return;
+    }
+    setDecisionBusy(true);
+    setDecisionError('');
+    setDecisionNotice('');
+    try {
+      await rejectIncident(incidentDetail.id, rejectReason.trim());
+      setDecisionNotice('Response recommendation rejected and recorded in audit history.');
+      setRejectReason('');
+      const incRes = await fetchIncidentByEvent(Number(selectedEventId));
+      setIncidentDetail(incRes?.found ? incRes.incident : null);
+    } catch (err) {
+      setDecisionError(extractApiError(err));
+    } finally {
+      setDecisionBusy(false);
     }
   }
 
@@ -156,56 +189,33 @@ export default function IncidentsResponsePage() {
     setSelectedEventId(nextId);
     if (!nextId) {
       setGuide(null);
-      setErrorInfo(null);
+      setErrorMsg('');
       setSearchParams({});
       return;
     }
     setSearchParams({ eventId: String(nextId) });
   }
 
-  async function handleManualCsvChange(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setLoading(true);
-    setErrorInfo(null);
-    try {
-      const data = await uploadManualCsvForResponseGuide(file);
-      setGuide(data);
-    } catch (err) {
-      setErrorInfo(formatValidationError(err));
-      setGuide(null);
-    } finally {
-      setLoading(false);
-      e.target.value = '';
-    }
-  }
-
-  async function handleManualFeatureSubmit(e) {
+  async function handleRunManualTest(e) {
     e.preventDefault();
-    setLoading(true);
-    setErrorInfo(null);
+    setManualLoading(true);
+    setErrorMsg('');
     try {
-      const cleanFeatures = {};
-      Object.entries(manualFeatureValues).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          cleanFeatures[k] = Number(v);
-        }
+      const res = await analyzeIncidentText(testText);
+      setManualResult({
+        detectedAttackType: res.detected_attack_type,
+        classificationResult: res.classification_result,
+        nlpProbability: res.nlp_probability,
+        uncertainReason: res.uncertain_reason,
+        modelInfo: res.model_info,
+        observations: res.supporting_observations || [],
+        steps: res.recommended_steps || [],
       });
-      const payload = {
-        features: cleanFeatures,
-        source_ip: manualMeta.source_ip.trim() || null,
-        destination_ip: manualMeta.destination_ip.trim() || null,
-        protocol: manualMeta.protocol.trim() || null,
-        destination_port:
-          manualMeta.destination_port !== '' ? Number(manualMeta.destination_port) : null,
-      };
-      const data = await generateManualResponseGuide(payload);
-      setGuide(data);
     } catch (err) {
-      setErrorInfo(formatValidationError(err));
-      setGuide(null);
+      setErrorMsg(extractApiError(err));
+      setManualResult(null);
     } finally {
-      setLoading(false);
+      setManualLoading(false);
     }
   }
 
@@ -217,18 +227,17 @@ export default function IncidentsResponsePage() {
         <div>
           <h1 className="dashboard-heading">Incident Response</h1>
           <p className="dashboard-subheading">
-            Automatic plain-English response guidance for existing classified events or manual
-            77-feature network-flow detection.
+            View response guidance for existing classified events or run a simple manual text test.
           </p>
         </div>
       </div>
 
-      {/* Two Clear Tabs: Existing Event | Manual Event */}
+      {/* Mode Tabs: Existing Event | Manual Testing */}
       <section className="panel" aria-label="Incident Response Input">
         <div className="panel-header-row" style={{ marginBottom: 14 }}>
           <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Shield size={18} />
-            <span>{activeTab === 'existing' ? 'Existing Event' : 'Manual Event Detection'}</span>
+            <span>{activeTab === 'existing' ? 'Existing Event' : 'Manual Testing'}</span>
           </h2>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
@@ -236,9 +245,7 @@ export default function IncidentsResponsePage() {
               className={`btn btn-sm ${activeTab === 'existing' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => {
                 setActiveTab('existing');
-                setErrorInfo(null);
-                if (selectedEventId) loadExistingGuide(selectedEventId);
-                else setGuide(null);
+                setErrorMsg('');
               }}
             >
               Existing Event
@@ -248,239 +255,179 @@ export default function IncidentsResponsePage() {
               className={`btn btn-sm ${activeTab === 'manual' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => {
                 setActiveTab('manual');
-                setErrorInfo(null);
-                setGuide(null);
+                setErrorMsg('');
               }}
             >
-              Manual Event
+              Manual Testing
             </button>
           </div>
         </div>
 
         {activeTab === 'existing' ? (
-          <div className="filter-bar" style={{ marginBottom: 0 }}>
-            <div className="search-input-wrap">
-              <Search size={15} />
-              <input
-                type="text"
-                className="form-input search-input"
-                placeholder="Search by Event ID, Attack Type, or Benign/Malicious..."
-                value={eventSearch}
-                onChange={(e) => setEventSearch(e.target.value)}
-              />
-            </div>
-
-            <select
-              className="form-select filter-select"
-              aria-label="Select an existing classified event"
-              value={selectedEventId}
-              disabled={loading}
-              onChange={(e) => handleSelectExistingEvent(e.target.value)}
-            >
-              <option value="">Select an existing classified event...</option>
-              {filteredExistingEvents.map((evt) => (
-                <option key={evt.event_id} value={String(evt.event_id)}>
-                  #{evt.event_id} — {evt.predicted_attack_type} | {evt.source_ip || 'Not Available'} →{' '}
-                  {evt.destination_ip || 'Not Available'} ({evt.severity})
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gap: 16 }}>
-            {/* Option A: Upload Network-Flow CSV (automatic on selection) */}
-            <div className="info-item">
-              <div className="info-label">
-                Option 1: Upload Network-Flow CSV ({modelFeatures.length || 77} Required Model
-                Features)
-              </div>
-              <p className="text-muted" style={{ marginTop: 4, marginBottom: 10, fontSize: '0.88rem' }}>
-                Select a CSV file containing the 77 CICIDS2017 flow features. Classification and
-                response guidance appear automatically.
-              </p>
-              <label
-                htmlFor="manual_csv_upload"
-                className="btn btn-ghost btn-sm"
-                style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <UploadCloud size={15} />
-                <span>{loading ? 'Classifying CSV...' : 'Choose Network-Flow CSV'}</span>
-              </label>
-              <input
-                id="manual_csv_upload"
-                type="file"
-                accept=".csv"
-                style={{ display: 'none' }}
-                disabled={loading}
-                onChange={handleManualCsvChange}
-              />
-            </div>
-
-            {/* Option B: Enter All 77 Network-Flow Features */}
-            <form onSubmit={handleManualFeatureSubmit} className="info-item">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  flexWrap: 'wrap',
-                  marginBottom: 10,
-                }}
-              >
-                <div className="info-label" style={{ margin: 0 }}>
-                  Option 2: Enter Network-Flow Features ({populatedManualCount} /{' '}
-                  {modelFeatures.length || 77} populated)
-                </div>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
-                  <span>{loading ? 'Detecting...' : 'Detect'}</span>
-                </button>
-              </div>
-
-              <div className="upload-form-grid" style={{ marginBottom: 12 }}>
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="m_src_ip">
-                    Source IP (optional)
-                  </label>
-                  <input
-                    id="m_src_ip"
-                    type="text"
-                    className="form-input"
-                    placeholder="e.g. 203.0.113.10"
-                    value={manualMeta.source_ip}
-                    onChange={(e) =>
-                      setManualMeta((prev) => ({ ...prev, source_ip: e.target.value }))
-                    }
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="m_dst_ip">
-                    Destination IP (optional)
-                  </label>
-                  <input
-                    id="m_dst_ip"
-                    type="text"
-                    className="form-input"
-                    placeholder="e.g. 10.0.0.25"
-                    value={manualMeta.destination_ip}
-                    onChange={(e) =>
-                      setManualMeta((prev) => ({ ...prev, destination_ip: e.target.value }))
-                    }
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="m_proto">
-                    Protocol
-                  </label>
-                  <input
-                    id="m_proto"
-                    type="text"
-                    className="form-input"
-                    value={manualMeta.protocol}
-                    onChange={(e) =>
-                      setManualMeta((prev) => ({ ...prev, protocol: e.target.value }))
-                    }
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="m_port">
-                    Destination Port (optional)
-                  </label>
-                  <input
-                    id="m_port"
-                    type="number"
-                    min={0}
-                    max={65535}
-                    className="form-input"
-                    placeholder="e.g. 80"
-                    value={manualMeta.destination_port}
-                    onChange={(e) =>
-                      setManualMeta((prev) => ({ ...prev, destination_port: e.target.value }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="search-input-wrap" style={{ marginBottom: 10 }}>
-                <Search size={15} />
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <div style={{ position: 'relative', flex: '1 1 220px', minWidth: 200 }}>
+                <Search
+                  size={15}
+                  style={{
+                    position: 'absolute',
+                    left: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--text-muted)',
+                    pointerEvents: 'none',
+                  }}
+                />
                 <input
                   type="text"
-                  className="form-input search-input"
-                  placeholder="Filter the 77 required ML features..."
-                  value={featureSearch}
-                  onChange={(e) => setFeatureSearch(e.target.value)}
+                  className="form-input"
+                  style={{ paddingLeft: 32 }}
+                  placeholder="Filter by Event ID, attack type, or IP..."
+                  aria-label="Filter classified events"
+                  value={eventsSearch}
+                  onChange={(e) => {
+                    setEventsOffset(0);
+                    setEventsSearch(e.target.value);
+                  }}
                 />
               </div>
 
-              <div
-                className="features-grid"
-                style={{ maxHeight: 260, overflowY: 'auto', paddingRight: 4 }}
+              <select
+                className="form-select"
+                style={{ width: 'auto', minWidth: 160 }}
+                aria-label="Filter by classification"
+                value={eventsClassification}
+                onChange={(e) => {
+                  setEventsOffset(0);
+                  setEventsClassification(e.target.value);
+                }}
               >
-                {filteredModelFeatures.map((col) => (
-                  <div key={col} className="form-group" style={{ marginBottom: 0 }}>
-                    <label
-                      className="form-label"
-                      htmlFor={`feat_${col}`}
-                      style={{ fontSize: '0.78rem', marginBottom: 4 }}
-                    >
-                      {col}
-                    </label>
-                    <input
-                      id={`feat_${col}`}
-                      type="number"
-                      step="any"
-                      className="form-input"
-                      placeholder="Required"
-                      value={manualFeatureValues[col] ?? ''}
-                      onChange={(e) =>
-                        setManualFeatureValues((prev) => ({ ...prev, [col]: e.target.value }))
-                      }
-                    />
-                  </div>
-                ))}
+                <option value="all">All Classifications</option>
+                <option value="malicious">Malicious Only</option>
+                <option value="benign">Benign Only</option>
+              </select>
+
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => loadClassifiedEvents(eventsOffset)}
+                disabled={eventsLoading}
+              >
+                <RefreshCw size={14} className={eventsLoading ? 'spin' : ''} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            {eventsError ? (
+              <div className="alert alert-error" role="alert">
+                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>Failed to load classified events: {eventsError}</span>
               </div>
-            </form>
+            ) : null}
+
+            <select
+              className="form-select"
+              aria-label="Select an existing classified event"
+              value={selectedEventId}
+              disabled={loading || eventsLoading}
+              onChange={(e) => handleSelectExistingEvent(e.target.value)}
+            >
+              <option value="">
+                {eventsLoading
+                  ? 'Loading classified events...'
+                  : classifiedEvents.length === 0
+                  ? 'No matching classified events found'
+                  : 'Select an existing classified event...'}
+              </option>
+              {classifiedEvents.map((evt) => (
+                <option key={evt.event_id} value={String(evt.event_id)}>
+                  #{evt.event_id} — {evt.predicted_attack_type} | {evt.source_ip || 'Not Available'}{' '}
+                  → {evt.destination_ip || 'Not Available'} ({evt.severity})
+                </option>
+              ))}
+            </select>
+
+            <div
+              className="pagination-bar"
+              style={{ marginTop: 0, paddingTop: 4, borderTop: 'none' }}
+            >
+              <span className="text-muted" style={{ fontSize: '0.84rem' }}>
+                {eventsTotal > 0
+                  ? `Showing ${eventsOffset + 1}–${Math.min(
+                      eventsOffset + classifiedEvents.length,
+                      eventsTotal
+                    )} of ${eventsTotal} events`
+                  : 'Showing 0 events'}
+              </span>
+              <div className="pagination-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={eventsOffset === 0 || eventsLoading}
+                  onClick={() => setEventsOffset(Math.max(0, eventsOffset - EVENT_PAGE_SIZE))}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={eventsOffset + EVENT_PAGE_SIZE >= eventsTotal || eventsLoading}
+                  onClick={() => setEventsOffset(eventsOffset + EVENT_PAGE_SIZE)}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </div>
+        ) : (
+          <form onSubmit={handleRunManualTest} style={{ display: 'grid', gap: 12 }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" htmlFor="manual_test_text">
+                Text-Based Incident Analysis (Separate NLP Model — Not 77-Feature XGBoost)
+              </label>
+              <textarea
+                id="manual_test_text"
+                rows={3}
+                className="form-input"
+                placeholder="Enter a short description to test (e.g. 'Repeated failed SSH login attempts', 'Massive HTTP traffic flood overwhelming server', 'SQL injection attempt on login page', or 'Normal browsing traffic')"
+                value={testText}
+                onChange={(e) => setTestText(e.target.value)}
+              />
+            </div>
+            <div>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={manualLoading}>
+                <span>{manualLoading ? 'Analyzing...' : 'Analyze Attack'}</span>
+              </button>
+            </div>
+          </form>
         )}
       </section>
 
-      {errorInfo ? (
+      {errorMsg ? (
         <div className="alert alert-error" role="alert">
           <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-          <div>
-            <div>{errorInfo.message}</div>
-            {errorInfo.missingFeatures?.length > 0 ? (
-              <div style={{ marginTop: 6, fontSize: '0.85rem' }}>
-                Missing ({errorInfo.missingFeatures.length}):{' '}
-                {errorInfo.missingFeatures.slice(0, 15).join(', ')}
-                {errorInfo.missingFeatures.length > 15
-                  ? ` ... (+${errorInfo.missingFeatures.length - 15} more)`
-                  : ''}
-              </div>
-            ) : null}
-          </div>
+          <span>{errorMsg}</span>
         </div>
       ) : null}
 
-      {loading ? (
+      {/* Existing Event Output */}
+      {activeTab === 'existing' && loading ? (
         <section className="panel">
           <p className="panel-desc">Loading event details and response guidance...</p>
         </section>
       ) : null}
 
-      {!guide && !loading && !errorInfo ? (
+      {activeTab === 'existing' && !guide && !loading && !errorMsg ? (
         <section className="panel">
           <div className="empty-state">
-            {activeTab === 'existing'
-              ? 'Select an existing classified event above to automatically view its details and response guidance.'
-              : 'Upload a 77-feature network-flow CSV or enter all 77 features above to run XGBoost detection and view response guidance.'}
+            Select an existing classified event above to view its classification and recommended
+            solution.
           </div>
         </section>
       ) : null}
 
-      {/* 6-Section Automatic Response Guidance */}
-      {guide && !loading ? (
-        <section className="panel" aria-label="Response Guidance">
+      {activeTab === 'existing' && guide && !loading ? (
+        <section className="panel" aria-label="Existing Event Response Guidance">
           <div className="panel-header-row" style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               {guide.is_benign ? (
@@ -491,9 +438,7 @@ export default function IncidentsResponsePage() {
               <h2 className="panel-title" style={{ margin: 0 }}>
                 {info.attack_name}
               </h2>
-              <span
-                className={`badge ${guide.is_benign ? 'badge-success' : 'badge-danger'}`}
-              >
+              <span className={`badge ${guide.is_benign ? 'badge-success' : 'badge-danger'}`}>
                 {guide.is_benign ? 'Benign' : 'Malicious'}
               </span>
               <span className={`badge ${severityBadgeClass(info.severity)}`}>
@@ -502,31 +447,20 @@ export default function IncidentsResponsePage() {
             </div>
           </div>
 
-          {/* Detection Result (Manual Event) vs Event Overview (Existing Event) */}
           <div className="info-item" style={{ marginBottom: 14 }}>
-            <div className="info-label">
-              {guide.record_source === 'manual_detection'
-                ? 'Detection Result'
-                : 'A. Event Overview'}
-            </div>
+            <div className="info-label">A. Event Overview</div>
             <div className="info-grid" style={{ marginTop: 10 }}>
               <div>
                 <div className="text-muted" style={{ fontSize: '0.82rem' }}>
-                  Event Reference
+                  Event ID
                 </div>
-                <div className="mono">
-                  {info.event_id !== null && info.event_id !== undefined
-                    ? `Event #${info.event_id}`
-                    : info.event_reference || 'Manual Detection Test (Not Persisted)'}
-                </div>
+                <div className="mono">#{info.event_id}</div>
               </div>
               <div>
                 <div className="text-muted" style={{ fontSize: '0.82rem' }}>
-                  Detected Attack Type
+                  Predicted Attack Category
                 </div>
-                <div style={{ fontWeight: 600 }}>
-                  {info.predicted_label || info.predicted_category}
-                </div>
+                <div style={{ fontWeight: 600 }}>{info.predicted_category}</div>
               </div>
               <div>
                 <div className="text-muted" style={{ fontSize: '0.82rem' }}>
@@ -573,7 +507,6 @@ export default function IncidentsResponsePage() {
             </div>
           </div>
 
-          {/* B. What Happened? & C. Why Is It Dangerous? */}
           <div className="detail-grid" style={{ marginBottom: 14 }}>
             <div className="info-item">
               <div className="info-label">B. What Happened?</div>
@@ -581,7 +514,6 @@ export default function IncidentsResponsePage() {
                 {guide.what_happened}
               </p>
             </div>
-
             <div className="info-item">
               <div className="info-label">C. Why Is It Dangerous?</div>
               <p style={{ marginTop: 8, marginBottom: 0, lineHeight: 1.6 }}>
@@ -590,13 +522,8 @@ export default function IncidentsResponsePage() {
             </div>
           </div>
 
-          {/* Recommended Solution (Manual Event) / D. What Should We Do? (Existing Event) */}
           <div className="info-item" style={{ marginBottom: 14 }}>
-            <div className="info-label">
-              {guide.record_source === 'manual_detection'
-                ? 'Recommended Solution (Guidance Only)'
-                : 'D. What Should We Do?'}
-            </div>
+            <div className="info-label">D. Recommended Solution</div>
             <ol style={{ marginTop: 8, marginBottom: 0, paddingLeft: 20, lineHeight: 1.65 }}>
               {(guide.what_should_we_do || []).map((step, idx) => (
                 <li key={idx} style={{ marginBottom: 6 }}>
@@ -606,7 +533,6 @@ export default function IncidentsResponsePage() {
             </ol>
           </div>
 
-          {/* E. How Will This Help? & F. Important Observations */}
           <div className="detail-grid">
             <div className="info-item">
               <div className="info-label">E. How Will This Help?</div>
@@ -614,7 +540,6 @@ export default function IncidentsResponsePage() {
                 {guide.how_will_this_help}
               </p>
             </div>
-
             <div className="info-item">
               <div className="info-label">F. Important Observations</div>
               <ul style={{ marginTop: 8, marginBottom: 0, paddingLeft: 18, lineHeight: 1.55 }}>
@@ -629,6 +554,396 @@ export default function IncidentsResponsePage() {
                 ))}
               </ul>
             </div>
+          </div>
+
+          {incidentDetail ? (
+            <div style={{ display: 'grid', gap: 14, marginTop: 14 }}>
+              {/* Evidence Status, Uncertainty, ML vs IDS Evidence, Investigation & Risk */}
+              {(() => {
+                const evAssess = incidentDetail.evidence_assessment || {};
+                const evStatus = evAssess.evidence_status || 'sufficient';
+                const uncReason = evAssess.uncertainty_reason;
+                const mlEv = evAssess.ml_evidence || {};
+                const idsEv = evAssess.ids_evidence || {};
+                const conflict = Boolean(evAssess.evidence_conflict?.ml_ids_conflict);
+                const reviewReq = Boolean(evAssess.evidence_conflict?.human_review_required);
+                const risk = incidentDetail.risk_assessment;
+                const inv = incidentDetail.investigation;
+                return (
+                  <div className="info-item">
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                        marginBottom: 8,
+                      }}
+                    >
+                      <div className="info-label">
+                        Evidence, Uncertainty &amp; Risk Assessment
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <span
+                          className={`badge ${
+                            evStatus === 'insufficient_or_conflicting' || conflict
+                              ? 'badge-warning'
+                              : 'badge-success'
+                          }`}
+                        >
+                          Evidence: {evStatus}
+                        </span>
+                        {reviewReq ? (
+                          <span className="badge badge-warning">Human Review Required</span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {uncReason || conflict ? (
+                      <div className="alert alert-warning" role="status" style={{ marginBottom: 10 }}>
+                        <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                        <span>
+                          {uncReason ||
+                            'ML and trusted IDS evidence conflict (ml_ids_conflict=True); administrator review is required.'}
+                        </span>
+                      </div>
+                    ) : null}
+
+                    <div className="detail-grid" style={{ marginBottom: 10 }}>
+                      <div>
+                        <div style={{ fontWeight: 600, marginBottom: 4 }}>ML Flow Evidence</div>
+                        <div style={{ fontSize: '0.88rem', lineHeight: 1.5 }}>
+                          <div>
+                            Prediction:{' '}
+                            <strong>{incidentDetail.detection?.predicted_label || 'N/A'}</strong>
+                          </div>
+                          <div>
+                            Confidence:{' '}
+                            {incidentDetail.detection?.confidence != null
+                              ? `${(Number(incidentDetail.detection.confidence) * 100).toFixed(1)}%`
+                              : 'N/A'}
+                            {mlEv.ml_confidence_reliable === false ? ' (low feature coverage)' : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, marginBottom: 4 }}>Trusted IDS Evidence</div>
+                        <div style={{ fontSize: '0.88rem', lineHeight: 1.5 }}>
+                          {idsEv.ids_alert_present ? (
+                            <>
+                              <div>
+                                Source: <strong>{idsEv.source_type || 'IDS'}</strong> (
+                                {idsEv.label_provenance || 'ids_alert'})
+                              </div>
+                              {idsEv.alert_signature ? (
+                                <div>Signature: {idsEv.alert_signature}</div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <div className="text-muted">No upstream Suricata/Wazuh IDS alert attached.</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {inv?.summary || risk ? (
+                      <div
+                        style={{
+                          borderTop: '1px solid var(--border-subtle)',
+                          paddingTop: 8,
+                          fontSize: '0.88rem',
+                          display: 'grid',
+                          gap: 4,
+                        }}
+                      >
+                        {inv?.summary ? (
+                          <div>
+                            <span className="text-muted">Investigation Findings:</span> {inv.summary}
+                          </div>
+                        ) : null}
+                        {risk ? (
+                          <div>
+                            <span className="text-muted">Risk Assessment:</span>{' '}
+                            <strong>{risk.risk_level}</strong> ({risk.risk_score}/100) —{' '}
+                            {risk.explanation}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
+
+              {/* Structured Response Playbook */}
+              {incidentDetail.playbook ? (
+                <div className="info-item">
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 8,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div className="info-label">
+                      G. Response Playbook ({incidentDetail.playbook.playbook_id})
+                    </div>
+                    <span className={`badge ${severityBadgeClass(incidentDetail.playbook.priority)}`}>
+                      Priority: {incidentDetail.playbook.priority}
+                    </span>
+                  </div>
+                  <p style={{ marginTop: 8, marginBottom: 8, fontWeight: 600 }}>
+                    {incidentDetail.playbook.title}
+                  </p>
+                  <p className="text-muted" style={{ marginTop: 0, marginBottom: 10 }}>
+                    {incidentDetail.playbook.rationale}
+                  </p>
+                  <div className="detail-grid">
+                    <div>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>Evidence Basis</div>
+                      <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>
+                        {(incidentDetail.playbook.evidence_basis || []).map((ev, i) => (
+                          <li key={i}>{ev}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>Playbook Investigation Steps</div>
+                      <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>
+                        {(incidentDetail.playbook.investigation_steps || []).map((st, i) => (
+                          <li key={i}>{st}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Recommended Actions, Admin Approval & Verification */}
+              <div className="info-item">
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                    marginBottom: 8,
+                  }}
+                >
+                  <div className="info-label">
+                    H. Incident Lifecycle, Approval &amp; Simulated Verification (
+                    {incidentDetail.incident_uid})
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <span className="badge badge-cyan">Status: {incidentDetail.status}</span>
+                    <span className="badge badge-muted">Simulation Only (No Real Containment)</span>
+                  </div>
+                </div>
+
+                {decisionError ? (
+                  <div className="alert alert-error" role="alert" style={{ marginBottom: 10 }}>
+                    <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span>{decisionError}</span>
+                  </div>
+                ) : null}
+                {decisionNotice ? (
+                  <div className="alert alert-success" role="status" style={{ marginBottom: 10 }}>
+                    <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span>{decisionNotice}</span>
+                  </div>
+                ) : null}
+
+                {(incidentDetail.response_actions || []).map((act) => {
+                  const ver = act.details?.verification;
+                  const lifecycle = act.details?.lifecycle_state || act.execution_status;
+                  return (
+                    <div
+                      key={act.id}
+                      style={{
+                        borderTop: '1px solid var(--border-subtle)',
+                        paddingTop: 10,
+                        marginTop: 8,
+                        display: 'grid',
+                        gap: 8,
+                      }}
+                    >
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <strong className="mono">{act.action_type}</strong>
+                        <span className="badge badge-muted">Target: {act.target_ip || 'N/A'}</span>
+                        <span className="badge badge-cyan">Approval: {act.approval_status}</span>
+                        <span className="badge badge-success">Execution: {lifecycle}</span>
+                      </div>
+                      {act.recommendation_rationale ? (
+                        <div style={{ fontSize: '0.9rem' }}>
+                          <span className="text-muted">Rationale:</span> {act.recommendation_rationale}
+                        </div>
+                      ) : null}
+                      {act.approved_by_username ? (
+                        <div className="text-muted" style={{ fontSize: '0.85rem' }}>
+                          Decision by <strong>{act.approved_by_username}</strong> ({act.approved_by_role})
+                          {act.approved_at ? ` at ${new Date(act.approved_at).toLocaleString()}` : ''}
+                        </div>
+                      ) : null}
+                      {ver ? (
+                        <div style={{ fontSize: '0.88rem' }}>
+                          <span className="text-muted">Verification ({ver.verification_outcome}):</span>{' '}
+                          {ver.verification_summary}
+                        </div>
+                      ) : null}
+
+                      {act.approval_status === 'pending' ? (
+                        isAdmin ? (
+                          <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                disabled={decisionBusy}
+                                onClick={handleAdminApprove}
+                              >
+                                {decisionBusy ? 'Processing...' : 'Approve & Simulate'}
+                              </button>
+                            </div>
+                            <form
+                              onSubmit={handleAdminReject}
+                              style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
+                            >
+                              <input
+                                type="text"
+                                className="form-input"
+                                style={{ flex: '1 1 220px' }}
+                                placeholder="Reason for rejecting recommendation..."
+                                value={rejectReason}
+                                onChange={(e) => setRejectReason(e.target.value)}
+                              />
+                              <button
+                                type="submit"
+                                className="btn btn-ghost btn-sm"
+                                disabled={decisionBusy}
+                              >
+                                Reject
+                              </button>
+                            </form>
+                          </div>
+                        ) : (
+                          <div className="text-muted" style={{ fontSize: '0.86rem' }}>
+                            Administrator approval is required before this action can be simulated.
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Chronological Audit & Response Timeline */}
+              {(incidentDetail.timeline || []).length > 0 ? (
+                <div className="info-item">
+                  <div className="info-label" style={{ marginBottom: 8 }}>
+                    I. Chronological Response &amp; Audit Timeline
+                  </div>
+                  <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.55, fontSize: '0.9rem' }}>
+                    {incidentDetail.timeline.map((item, idx) => (
+                      <li key={idx} style={{ marginBottom: 6 }}>
+                        <strong>{item.title}</strong>{' '}
+                        <span className="badge badge-muted">{item.status}</span>{' '}
+                        <span className="mono text-muted" style={{ fontSize: '0.8rem' }}>
+                          {item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}
+                        </span>
+                        {item.actor ? (
+                          <span className="text-muted"> — {item.actor}</span>
+                        ) : null}
+                        <div className="text-muted">{item.detail}</div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Manual Testing Output */}
+      {activeTab === 'manual' && manualResult ? (
+        <section className="panel" aria-label="Manual Test Result">
+          <div className="info-item" style={{ marginBottom: 14 }}>
+            <div className="info-label">Detection Result</div>
+            <div className="info-grid" style={{ marginTop: 10 }}>
+              <div>
+                <div className="text-muted" style={{ fontSize: '0.82rem' }}>
+                  Detected Attack Type
+                </div>
+                <div style={{ fontWeight: 600 }}>{manualResult.detectedAttackType}</div>
+              </div>
+              <div>
+                <div className="text-muted" style={{ fontSize: '0.82rem' }}>
+                  Classification Result
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span
+                    className={`badge ${
+                      manualResult.classificationResult === 'Likely Malicious'
+                        ? 'badge-danger'
+                        : manualResult.classificationResult === 'BENIGN' ||
+                          manualResult.classificationResult === 'Benign'
+                        ? 'badge-success'
+                        : 'badge-warning'
+                    }`}
+                  >
+                    {manualResult.classificationResult}
+                  </span>
+                  {manualResult.nlpProbability !== null &&
+                  manualResult.nlpProbability !== undefined ? (
+                    <span className="mono" style={{ fontSize: '0.84rem' }}>
+                      NLP Prob: {formatPercent(manualResult.nlpProbability)}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              {manualResult.modelInfo?.model_type ? (
+                <div>
+                  <div className="text-muted" style={{ fontSize: '0.82rem' }}>
+                    Classifier Used
+                  </div>
+                  <div style={{ fontSize: '0.88rem' }}>{manualResult.modelInfo.model_type}</div>
+                </div>
+              ) : null}
+            </div>
+            {manualResult.uncertainReason ? (
+              <p className="text-muted" style={{ marginTop: 10, marginBottom: 0, fontSize: '0.88rem' }}>
+                <strong>Uncertainty reason:</strong> {manualResult.uncertainReason}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="info-item" style={{ marginBottom: 14 }}>
+            <div className="info-label">Recommended Solution</div>
+            <ol style={{ marginTop: 8, marginBottom: 0, paddingLeft: 20, lineHeight: 1.65 }}>
+              {manualResult.steps.map((step, idx) => (
+                <li key={idx} style={{ marginBottom: 6 }}>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="info-item">
+            <div className="info-label">Important Observations</div>
+            <ul style={{ marginTop: 8, marginBottom: 0, paddingLeft: 18, lineHeight: 1.55 }}>
+              {manualResult.observations.map((obs, idx) => (
+                <li key={idx} style={{ marginBottom: 4 }}>
+                  <CheckCircle2
+                    size={13}
+                    style={{ display: 'inline', marginRight: 6, verticalAlign: 'middle' }}
+                  />
+                  {obs}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       ) : null}

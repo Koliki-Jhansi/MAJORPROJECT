@@ -26,3 +26,19 @@ export async function fetchCurrentUser() {
   const { data } = await apiClient.get('/api/auth/me');
   return data;
 }
+
+/**
+ * List all registered SOC users (admin only).
+ */
+export async function fetchUsers() {
+  const { data } = await apiClient.get('/api/auth/users');
+  return data;
+}
+
+/**
+ * Update a user's role or active status (admin only).
+ */
+export async function updateUserAccess(userId, payload) {
+  const { data } = await apiClient.patch(`/api/auth/users/${userId}`, payload);
+  return data;
+}

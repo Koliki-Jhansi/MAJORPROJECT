@@ -1,0 +1,360 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% Publication-friendly color palette
+\definecolor{navyBlue}{HTML}{1E3A8A}
+\definecolor{tealMain}{HTML}{0F766E}
+\definecolor{indigoMain}{HTML}{4338CA}
+\definecolor{amberMain}{HTML}{B45309}
+\definecolor{emeraldMain}{HTML}{047857}
+\definecolor{roseMain}{HTML}{BE123C}
+\definecolor{slateLine}{HTML}{475569}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{Agentic AI-Based Autonomous Cybersecurity Monitoring and Intelligent Incident Response System}
+
+\author{
+\IEEEauthorblockN{Ms. P. Sailaja}
+\IEEEauthorblockA{\textit{Department of Allied Computer} \\
+\textit{Science and Engineering} \\
+\textit{Vignan's Lara Institute of Technology} \\
+\textit{and Science (Autonomous)} \\
+Guntur, India \\
+Assistant Professor, ACSE}
+\and
+\IEEEauthorblockN{Koliki Jhansi}
+\IEEEauthorblockA{\textit{Department of Allied Computer} \\
+\textit{Science and Engineering} \\
+\textit{Vignan's Lara Institute of Technology} \\
+\textit{and Science (Autonomous)} \\
+Guntur, India}
+\and
+\IEEEauthorblockN{SK. Inayatullah}
+\IEEEauthorblockA{\textit{Department of Allied Computer} \\
+\textit{Science and Engineering} \\
+\textit{Vignan's Lara Institute of Technology} \\
+\textit{and Science (Autonomous)} \\
+Guntur, India}
+\linebreakand
+\IEEEauthorblockN{D. Robbieson}
+\IEEEauthorblockA{\textit{Department of Allied Computer} \\
+\textit{Science and Engineering} \\
+\textit{Vignan's Lara Institute of Technology} \\
+\textit{and Science (Autonomous)} \\
+Guntur, India}
+\and
+\IEEEauthorblockN{K. Akash}
+\IEEEauthorblockA{\textit{Department of Allied Computer} \\
+\textit{Science and Engineering} \\
+\textit{Vignan's Lara Institute of Technology} \\
+\textit{and Science (Autonomous)} \\
+Guntur, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Traditional intrusion detection tools miss unfamiliar network attacks, and even modern machine-learning classifiers usually stop after printing a prediction label---leaving security analysts without clear incident context, reliable rare-attack detection, or a safe human check before taking action. To solve this problem, we developed a human-gated cybersecurity monitoring and incident response system informed by the gaps reported in the 78-study review by Ahmed et al.~\cite{b1}. Our development method pairs a 77-feature, 15-class XGBoost traffic classifier trained on CICIDS2017 with a six-agent LangGraph workflow that separates monitoring, detection, local investigation, risk scoring, response drafting, and reporting. Normal traffic exits immediately after detection, whereas suspicious flows move through all six agents and pause at an administrator approval gate so every containment action stays simulated until a human approves it. A FastAPI backend, React/Vite dashboard, and PostgreSQL database store all events, decisions, and audit logs for review. On a 40,000-record stratified CICIDS2017 holdout, the classifier reaches \textbf{99.84\%} accuracy and \textbf{99.84\%} weighted F1 with a \textbf{0.0752\%} benign false-positive rate (\textbf{0.0231\%} on unseen Monday traffic) and \textbf{99.849\% $\pm$ 0.0115\%} five-fold cross-validation accuracy. At the same time, macro F1 drops to \textbf{89.70\%} (\textbf{82.14\%} F1 on \textit{Bot}), and an auxiliary balanced test falls from \textbf{90.36\%} (stratified) to \textbf{85.19\%} (chronological), showing both the value of auditable human-in-the-loop orchestration and the limits of headline accuracy alone.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Network intrusion detection, multi-agent systems, LangGraph, XGBoost, CICIDS2017, human-in-the-loop, incident response, explainable security
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern enterprise, cloud, and Internet of Things (IoT) networks generate far too many traffic flows for security analysts to review by hand. Classic signature- and rule-based engines still catch familiar threats reliably, but they miss novel exploits, shifting attacker tactics, and multi-step campaigns~\cite{b1}. Supervised machine learning addresses this gap by learning patterns directly from labeled traffic, with CICIDS2017~\cite{b2} serving as a standard multiclass benchmark and XGBoost~\cite{b3} excelling on mixed-scale flow tables. Even so, two practical bottlenecks separate benchmark scores from real Security Operations Center (SOC) readiness:
+\begin{enumerate}
+\item \textbf{Skewed benchmarks and hidden drift:} Heavy benign traffic keeps overall accuracy and weighted F1 artificially high even when rare attacks are missed, while random splits hide temporal and cross-network shift~\cite{b4}--\cite{b6}.
+\item \textbf{Missing operational accountability:} Standalone classifiers output raw labels without structured triage, risk rationale, or a human sign-off step before disruptive containment~\cite{b1}, \cite{b11}.
+\end{enumerate}
+
+Two active research threads tackle parts of this gap. Generative models---including GANs~\cite{b7}, VAEs~\cite{b8}, and diffusion models~\cite{b9}---can synthesize rare attack flows or adversarial test cases~\cite{b10}, while agentic frameworks coordinate investigation and response across specialized roles~\cite{b1}, \cite{b11}. However, neither direction settles accountability on its own: a class prediction is merely one input to incident response, never a substitute for human authorization.
+
+Instead of proposing a purely conceptual diagram, we present a working, bounded prototype and measure both its strengths and its blind spots. Our contributions are:
+\begin{itemize}
+\item \textbf{Operational gap synthesis:} We distill detection, generative augmentation, agentic orchestration, and explainability findings~\cite{b1} into four concrete engineering requirements.
+\item \textbf{Human-gated six-agent system:} We connect a 77-feature, 15-class XGBoost detector~\cite{b3} to six LangGraph agents~\cite{b11} backed by FastAPI, PostgreSQL, React/Vite, and an administrator approval gate.
+\item \textbf{Transparent holdout and split audit:} We report holdout, five-fold cross-validation, per-class, benign false-positive, and stratified-versus-chronological results, highlighting \textit{Bot} recall loss.
+\item \textbf{Explicit scope boundaries:} We clearly separate implemented capabilities from unimplemented extensions such as generative oversampling, SHAP/LIME attribution, federated privacy, and live firewall enforcement.
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Flow-Based Detection and Generative Dual-Use Risk}
+CICIDS2017~\cite{b2} pairs benign traffic with diverse attack families, and Maseer et al.~\cite{b4} confirmed that tree ensembles like XGBoost~\cite{b3} perform strongly on its tabular features. Still, Sommer and Paxson~\cite{b5} cautioned that supervised NIDS models operate under a closed-world assumption and falter when live traffic drifts, while Ring et al.~\cite{b6} documented how capture environments and protocol mixes block naive cross-dataset transfer. When benign flows dominate, support-weighted metrics stay high even as minority attacks fail, making macro F1 and per-class reporting indispensable.
+
+To offset scarce attack labels, GANs~\cite{b7}, VAEs~\cite{b8}, and diffusion models~\cite{b9} have been used to synthesize minority flows. Yet generated traffic can break protocol validity, suffer training instability, or retain capture artifacts, and IDSGAN~\cite{b10} showed that the same generators can craft evasive traffic. Keeping our prototype strictly on prepared CICIDS2017 records isolates workflow and detector behavior from synthetic-data confounds.
+
+\subsection{Agentic Workflows, Auditability, and Positioning}
+Reinforcement-learning and multi-agent designs turn detection into sequential decision-making, though Ahmed et al.~\cite{b1} note recurring issues with reward sensitivity, coordination cost, drift, and scarce deployment metrics (only 7 of 78 studies report latency, 2 report memory, 15 note broader resource metrics, and 2 center on explainable AI). Explicit graph orchestration via LangGraph~\cite{b11} takes a more inspectable path: state transitions and handoffs are coded directly rather than learned from reward. Likewise, while SHAP~\cite{b12} and LIME~\cite{b13} explain individual feature weights, they do not record who approved a response action. Table~\ref{tab:positioning} positions our prototype at the intersection of supervised detection, bounded LangGraph orchestration, and human-approved simulation.
+
+\begin{table*}[t]
+\centering
+\caption{Comparative Positioning of Related Research Strands and the Implemented Prototype.}
+\label{tab:positioning}
+\begin{tabular}{@{}p{2.5cm}p{1.6cm}p{3.9cm}p{3.9cm}p{4.1cm}@{}}
+\toprule
+\textbf{Research Strand} & \textbf{Ref.} & \textbf{Reported Strength} & \textbf{Key Limitation / Gap} & \textbf{Role in This Prototype} \\
+\midrule
+Flow-based detection & \cite{b2}--\cite{b6} & Strong tabular accuracy with boosted tree ensembles & Closed-world assumptions, class skew, temporal/dataset bias & XGBoost baseline evaluated with macro F1, per-class, and split checks \\
+Generative augmentation & \cite{b7}--\cite{b10} & Rare-class synthesis and adversarial stress testing & Protocol fidelity, training instability, dual-use evasion & Deferred; kept outside current baseline to avoid confounds \\
+Agentic orchestration & \cite{b1}, \cite{b11} & Coordinated multi-step triage and response & Reward fragility, sync overhead, unclear accountability & Six explicit LangGraph roles gated by admin sign-off \\
+Explainability \& ops & \cite{b1}, \cite{b12}, \cite{b13} & Feature attribution for analyst trust & Sparse latency, memory, energy, and governance logs & Persisted PostgreSQL audit trail now; SHAP/LIME planned \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+Let $x \in \mathbb{R}^{77}$ represent a normalized network flow vector over the 15-class CICIDS2017 taxonomy~\cite{b2}:
+\begin{equation}
+\mathcal{C} = \{c^{(1)}, c^{(2)}, \dots, c^{(15)}\},
+\label{eq:classes}
+\end{equation}
+covering \textit{BENIGN} traffic and 14 attack categories. For each flow, the multiclass detector outputs a posterior probability vector $P_{\Theta}(c \mid x) \in [0,1]^{15}$ and predicted class:
+\begin{equation}
+\hat{y}(x) = \arg\max_{c \in \mathcal{C}} P_{\Theta}(c \mid x).
+\label{eq:pred}
+\end{equation}
+Benign predictions terminate after detection, whereas suspicious flows $(\hat{y}(x) \neq \text{BENIGN})$ enter our six-agent LangGraph state graph $\mathcal{G}$ to assemble local context, score risk, and draft a simulated containment proposal for human approval.
+
+\subsection{System Architecture}
+Fig.~\ref{fig:arch} shows the complete implemented pipeline across four layers: (1) flow ingestion and 77-feature preparation, (2) 15-class XGBoost inference, (3) stateful six-agent LangGraph orchestration pausing at an administrator approval gate, and (4) FastAPI, React/Vite, and PostgreSQL persistence. Every response action runs strictly in simulation mode---no firewall rules or host isolation commands are ever executed on live infrastructure.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.28cm,
+  box/.style={draw=#1, fill=#1!10, rounded corners=3pt, align=center, font=\scriptsize, minimum height=1.15cm, inner sep=3.5pt, line width=0.9pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=slateLine}
+]
+\node[box=navyBlue, text width=2.15cm] (data) {\textbf{Network Flows}\\CICIDS2017 Corpus\\(77 Feat., 15 Classes)};
+\node[box=tealMain, text width=2.15cm, right=of data] (xgb) {\textbf{XGBoost Detector}\\Class Label + Score\\(Benign Short-Circuit)};
+\node[box=indigoMain, text width=2.40cm, right=of xgb] (agents1) {\textbf{Triage Agents (1--3)}\\Monitor $\rightarrow$ Detect $\rightarrow$\\Local Investigation};
+\node[box=emeraldMain, text width=2.40cm, right=of agents1] (agents2) {\textbf{Action Agents (4--6)}\\Risk Score $\rightarrow$ Draft\\Response $\rightarrow$ Report};
+\node[box=amberMain, text width=2.35cm, right=of agents2] (gate) {\textbf{Human Approval Gate}\\Admin Approve/Reject\\(Simulated Only)};
+\node[box=roseMain, text width=2.20cm, right=of gate] (store) {\textbf{PostgreSQL \& UI}\\FastAPI + React/Vite\\Immutable Audit Trail};
+
+\draw[arr] (data) -- (xgb);
+\draw[arr] (xgb) -- (agents1);
+\draw[arr] (agents1) -- (agents2);
+\draw[arr] (agents2) -- (gate);
+\draw[arr] (gate) -- (store);
+\end{tikzpicture}
+\caption{Color-coded end-to-end architecture of the implemented cybersecurity monitoring and incident response prototype. Suspicious XGBoost predictions traverse six LangGraph agents and pause at an administrator approval gate before simulated execution and PostgreSQL audit logging.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{XGBoost Detection Layer}
+We use XGBoost~\cite{b3} to minimize a regularized multiclass log-loss objective:
+\begin{equation}
+\mathcal{L}_{\text{XGB}}(\Theta) = \sum_{i=1}^{N} \ell\bigl(y_i, \hat{y}_i\bigr) + \sum_{k=1}^{K} \Omega(f_k),
+\label{eq:xgb}
+\end{equation}
+where $\Omega(f_k) = \gamma T_k + \frac{1}{2}\lambda \|w_k\|_2^2$ regularizes tree depth and leaf weights. Holding the classifier as a controlled, non-augmented baseline lets us examine how predictions flow through investigation, risk scoring, and human approval while exposing class-level weaknesses clearly.
+
+\subsection{Six-Agent LangGraph Workflow and Governance}
+Drawing on the reporting gaps in~\cite{b1}, \cite{b14}, \cite{b15}, we translate operational accountability into six bounded LangGraph roles~\cite{b11}:
+\begin{enumerate}
+\item \textbf{Monitoring Agent:} Logs incoming flow records and preserves event metadata.
+\item \textbf{Detection Agent:} Reads the XGBoost label and probability score to flag suspicious flows.
+\item \textbf{Investigation Agent:} Gathers local platform context without assuming external threat feeds.
+\item \textbf{Risk Agent:} Computes an interpretable heuristic severity level for prioritization.
+\item \textbf{Response Agent:} Drafts a simulated containment step and routes it to the administrator gate.
+\item \textbf{Reporting Agent:} Writes incident context, approval decisions, and summaries to PostgreSQL.
+\end{enumerate}
+Separating detection from authorization ensures that an automated alert never triggers live containment without explicit human sign-off.
+
+\section{Experimental Setup}
+
+\subsection{Dataset and Partitioning}
+All experiments use a prepared CICIDS2017 dataset~\cite{b2}, \cite{b4} containing 2,520,798 flows, 77 features, and 15 classes. We evaluate on a 40,000-record stratified holdout set alongside five-fold cross-validation on the training partition. As Table~\ref{tab:dataset} shows, benign traffic dominates the holdout (33,234 flows, 83.09\%), while 6,766 attack flows span 14 classes with zero synthetic oversampling. We also run an auxiliary equal-scale experiment on a class-balanced subset to compare stratified versus chronological splitting.
+
+\begin{table}[t]
+\centering
+\caption{Dataset Summary of the Prepared CICIDS2017 Holdout.}
+\label{tab:dataset}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Total prepared flow records & 2,520,798 \\
+Input features / traffic classes & 77 / 15 \\
+Stratified holdout records & 40,000 \\
+Holdout BENIGN records & 33,234 (83.09\%) \\
+Holdout attack records (14 classes) & 6,766 (16.91\%) \\
+Synthetic samples added & 0 (natural distribution) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implementation Details}
+The prototype pairs a FastAPI service layer, PostgreSQL audit persistence, and a React/Vite dashboard (Table~\ref{tab:impl}). No reinforcement learning, generative synthesis, SHAP/LIME attribution, or live firewall changes are active in this baseline.
+
+\begin{table}[t]
+\centering
+\caption{Implemented System Stack and Evaluation Setup.}
+\label{tab:impl}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Component} & \textbf{Implemented Configuration} \\
+\midrule
+Classifier & XGBoost multiclass (77 features, 15 classes) \\
+Primary validation & 40,000 holdout + 5-fold CV \\
+Split-sensitivity check & Stratified vs.\ chronological equal-scale split \\
+Orchestration & 6-agent LangGraph state graph \\
+Response execution & Simulated only, administrator-approved \\
+Backend / UI / DB & FastAPI / React + Vite / PostgreSQL \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+We compute Overall Accuracy, Precision, Recall, Weighted F1, Macro F1, and Benign False-Positive Rate (FPR):
+\begin{equation}
+\text{Macro F1} = \frac{1}{|\mathcal{C}|} \sum_{c \in \mathcal{C}} F1_c, \qquad \text{FPR}_{\text{benign}} = \frac{\text{FP}_{\text{benign}}}{33{,}234}.
+\label{eq:metrics}
+\end{equation}
+Pairing support-weighted F1 with unweighted Macro F1 ensures that minority-attack misses are never hidden by benign dominance~\cite{b1}.
+
+\section{Results and Analysis}
+
+\subsection{Overall Performance Comparison}
+Table~\ref{tab:overall} and Fig.~\ref{fig:bars} summarize holdout performance across all 40,000 flows. The XGBoost classifier reaches \textbf{99.84\%} accuracy, \textbf{99.83\%} precision, \textbf{99.84\%} recall, and \textbf{99.84\%} weighted F1, with five-fold cross-validation at \textbf{99.849\% $\pm$ 0.0115\%}. Benign FPR is \textbf{0.0752\%} (25/33,234), and an unseen Monday benign check records \textbf{0.0231\%}. Yet macro F1 drops to \textbf{89.70\%}---nearly ten points below weighted F1.
+
+\begin{table}[t]
+\centering
+\caption{Overall Holdout Performance on 40,000 CICIDS2017 Records.}
+\label{tab:overall}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Accuracy & \textbf{99.84\%} \\
+Precision & 99.83\% \\
+Recall & 99.84\% \\
+Weighted F1-score & \textbf{99.84\%} \\
+Macro F1-score & \textbf{89.70\%} \\
+Benign false-positive rate & 0.0752\% (25/33,234) \\
+Unseen Monday benign FPR & 0.0231\% \\
+5-fold cross-validation accuracy & 99.849\% $\pm$ 0.0115 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[y=0.031cm, x=1.0cm]
+  \draw[gray!25, dashed] (0,20) -- (6.8,20);
+  \draw[gray!25, dashed] (0,40) -- (6.8,40);
+  \draw[gray!25, dashed] (0,60) -- (6.8,60);
+  \draw[gray!25, dashed] (0,80) -- (6.8,80);
+  \draw[gray!25, dashed] (0,100) -- (6.8,100);
+  \draw[slateLine] (0,0) -- (6.8,0);
+  \draw[slateLine] (0,0) -- (0,106);
+  \foreach \y in {0,20,40,60,80,100} {
+    \node[left,font=\scriptsize] at (0,\y) {\y};
+  }
+  \node[rotate=90,font=\scriptsize] at (-0.85,52) {Score (\%)};
+
+  \fill[navyBlue!85] (0.4,0) rectangle (1.1,99.84);
+  \node[above,font=\tiny] at (0.75,99.84) {99.84};
+  \node[below,font=\scriptsize] at (0.75,0) {Acc.};
+
+  \fill[tealMain!85] (1.6,0) rectangle (2.3,99.84);
+  \node[above,font=\tiny] at (1.95,99.84) {99.84};
+  \node[below,font=\scriptsize] at (1.95,0) {W-F1};
+
+  \fill[amberMain!85] (2.8,0) rectangle (3.5,89.70);
+  \node[above,font=\tiny] at (3.15,89.70) {89.70};
+  \node[below,font=\scriptsize] at (3.15,0) {M-F1};
+
+  \fill[roseMain!85] (4.0,0) rectangle (4.7,82.14);
+  \node[above,font=\tiny] at (4.35,82.14) {82.14};
+  \node[below,font=\scriptsize] at (4.35,0) {Bot F1};
+
+  \fill[indigoMain!80] (5.2,0) rectangle (5.9,85.19);
+  \node[above,font=\tiny] at (5.55,85.19) {85.19};
+  \node[below,font=\scriptsize] at (5.55,0) {Chrono};
+\end{tikzpicture}
+\caption{Color-coded comparison of headline holdout metrics versus minority-sensitive and chronological scores. Weighted F1 (99.84\%) masks lower Bot F1 (82.14\%) and chronological macro F1 (85.19\%).}
+\label{fig:bars}
+\end{figure}
+
+\subsection{Per-Class Breakdown}
+Table~\ref{tab:perclass} details the eight itemized classes (38,463 of 40,000 rows; the remaining 1,537 rows span seven classes not itemized individually). Benign traffic (99.93\% F1) and high-volume attacks like \textit{DDoS} (99.90\%), \textit{DoS Hulk} (99.84\%), and \textit{FTP-Patator} (99.47\%) are separated cleanly. By contrast, \textbf{Bot} achieves 92.00\% precision but only \textbf{74.19\%} recall (\textbf{82.14\%} F1 over 31 flows), meaning roughly one in four \textit{Bot} flows goes undetected. Smaller DoS classes also lag slightly, pulling unweighted macro F1 down to 89.70\%.
+
+\begin{table}[t]
+\centering
+\caption{Per-Class Holdout Results Itemized in the Evaluation View (38,463 of 40,000 Records).}
+\label{tab:perclass}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Class} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Support} \\
+\midrule
+BENIGN & 99.93 & 99.92 & 99.93 & 33,234 \\
+Bot & 92.00 & \textbf{74.19} & \textbf{82.14} & 31 \\
+DDoS & 100.00 & 99.80 & 99.90 & 2,031 \\
+DoS GoldenEye & 99.39 & 99.39 & 99.39 & 163 \\
+DoS Hulk & 99.82 & 99.85 & 99.84 & 2,742 \\
+DoS Slowhttptest & 100.00 & 96.39 & 98.16 & 83 \\
+DoS slowloris & 98.82 & 98.82 & 98.82 & 85 \\
+FTP-Patator & 98.95 & 100.00 & 99.47 & 94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Split Sensitivity and Operational Implications}
+In our auxiliary class-balanced equal-scale check, macro F1 reached \textbf{90.36\%} under stratified splitting but dropped to \textbf{85.19\%} under chronological splitting---a 5.17-point decline confirming that random partitioning can inflate scores via temporal adjacency~\cite{b1}, \cite{b5}, \cite{b6}. Practically, wrapping the classifier in six LangGraph roles behind an administrator approval gate keeps humans accountable for every simulated action, though persisted workflow logs do not replace feature-level attributions like SHAP or LIME~\cite{b12}, \cite{b13}.
+
+\section{Limitations and Future Work}
+Six concrete boundaries qualify our findings: (1) all metrics come from one prepared CICIDS2017 corpus without cross-dataset testing on UNSW-NB15, TON\_IoT, or Bot-IoT; (2) benign dominance (83.09\%) inflates support-weighted metrics; (3) per-class figures itemize eight classes (38,463 rows), leaving 1,537 rows across seven classes unanalyzed individually; (4) generative augmentation, RL policies, SHAP/LIME integration, federated privacy, and runtime latency/memory profiling are not yet implemented; (5) containment remains simulated under admin sign-off; and (6) agent risk rules use workflow heuristics not yet stress-tested under adversarial or high-volume load.
+
+Future work will target cost-sensitive training and fidelity-checked augmentation for rare classes, multi-dataset and rolling temporal evaluations, runtime latency and memory benchmarking, dashboard SHAP/LIME attributions, and privacy-preserving SIEM integration.
+
+\section{Conclusion}
+We implemented and evaluated a human-gated cybersecurity monitoring and incident response system pairing a 77-feature, 15-class XGBoost detector with six LangGraph agents, FastAPI, React/Vite, and PostgreSQL persistence. On 40,000 CICIDS2017 holdout flows, the model reaches 99.84\% accuracy and 99.84\% weighted F1, yet macro F1 falls to 89.70\% (\textit{Bot} F1 = 82.14\%) and drops further to 85.19\% under chronological splitting. Keeping human approval in the loop strengthens operational accountability while underscoring the need to evaluate beyond headline accuracy.
+
+\begin{thebibliography}{15}
+\bibitem{b1} N.~Ahmed, N.~H.~A. Wahab, U.~Batool, Z.~Iqbal, T.~A. Al-Qablan, T.~Pavleska, and M.~A. Ndadi, ``Generative and agentic artificial intelligence for network intrusion detection: a systematic literature review,'' \emph{International Journal of Information Security}, vol.~25, art.~no.~193, 2026, doi: 10.1007/s10207-026-01361-8.
+\bibitem{b2} I.~Sharafaldin, A.~H. Lashkari, and A.~A. Ghorbani, ``Toward generating a new intrusion detection dataset and intrusion traffic characterization,'' in \emph{Proc. 4th Int. Conf. Information Systems Security and Privacy (ICISSP)}, 2018, pp.~108--116.
+\bibitem{b3} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp.~785--794.
+\bibitem{b4} A.~M. Maseer, R.~Yusof, N.~Bahaman, S.~A. Mostafa, and C.~F.~M. Foozy, ``Benchmarking of machine learning for anomaly based intrusion detection systems in the CICIDS2017 dataset,'' \emph{IEEE Access}, vol.~9, pp.~22351--22370, 2021.
+\bibitem{b5} R.~Sommer and V.~Paxson, ``Outside the closed world: On using machine learning for network intrusion detection,'' in \emph{Proc. IEEE Symposium on Security and Privacy}, 2010, pp.~305--316.
+\bibitem{b6} M.~Ring, S.~Wunderlich, D.~Scheuring, D.~Landes, and A.~Hotho, ``A survey of network-based intrusion detection data sets,'' \emph{Computers \& Security}, vol.~86, pp.~147--167, 2019.
+\bibitem{b7} I.~J. Goodfellow, J.~Pouget-Abadie, M.~Mirza, B.~Xu, D.~Warde-Farley, S.~Ozair, A.~Courville, and Y.~Bengio, ``Generative adversarial nets,'' in \emph{Proc. Advances in Neural Information Processing Systems (NeurIPS)}, 2014, pp.~2672--2680.
+\bibitem{b8} D.~P. Kingma and M.~Welling, ``Auto-encoding variational Bayes,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2014.
+\bibitem{b9} J.~Ho, A.~Jain, and P.~Abbeel, ``Denoising diffusion probabilistic models,'' in \emph{Proc. Advances in Neural Information Processing Systems (NeurIPS)}, 2020, pp.~6840--6851.
+\bibitem{b10} Z.~Lin, Y.~Shi, and Z.~Xue, ``IDSGAN: Generative adversarial networks for attack generation against intrusion detection,'' \emph{arXiv preprint arXiv:1809.02077}, 2018.
+\bibitem{b11} LangChain, ``LangGraph documentation.'' [Online]. Available: https://langchain-ai.github.io/langgraph/
+\bibitem{b12} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Proc. Advances in Neural Information Processing Systems (NeurIPS)}, 2017, pp.~4765--4774.
+\bibitem{b13} M.~T. Ribeiro, S.~Singh, and C.~Guestrin, ``Why should I trust you?: Explaining the predictions of any classifier,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp.~1135--1144.
+\bibitem{b14} B.~Kitchenham, O.~Pearl~Brereton, D.~Budgen, M.~Turner, J.~Bailey, and S.~Linkman, ``Systematic literature reviews in software engineering -- A systematic literature review,'' \emph{Information and Software Technology}, vol.~51, no.~1, pp.~7--15, 2009.
+\bibitem{b15} M.~J. Page, J.~E. McKenzie, P.~M. Bossuyt, I.~Boutron, T.~C. Hoffmann, C.~D. Mulrow, \emph{et al.}, ``The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,'' \emph{BMJ}, vol.~372, p.~n71, 2021.
+\end{thebibliography}
+
+\end{document}

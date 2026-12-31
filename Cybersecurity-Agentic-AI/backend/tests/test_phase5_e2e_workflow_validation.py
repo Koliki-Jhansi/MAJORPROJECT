@@ -236,9 +236,10 @@ def test_phase5_malicious_severity_matrix_agent_coordination_and_persistence(iso
         assert db.query(ApprovalAuditLog).filter(ApprovalAuditLog.incident_id == inc_id).count() >= 1
         created_ids[exp_level] = inc_id
 
-    # Critical incident received historical DB boost (3 events from 93.184.216.103)
+    # Critical incident received historical DB boost (3 seeded events -> 2 prior excluding current, 8.0 history pts)
     crit_inc = db.get(Incident, created_ids["Critical"])
-    assert crit_inc.investigation.repeated_pattern_count >= 3
+    assert crit_inc.investigation.repeated_pattern_count >= 2
+    assert crit_inc.investigation.evidence["historical_event_patterns"]["total_matching_records"] >= 3
     assert crit_inc.risk_assessment.score_breakdown["frequency_component"] > 0.0
 
     # High incident RBAC + admin approval -> simulated_response

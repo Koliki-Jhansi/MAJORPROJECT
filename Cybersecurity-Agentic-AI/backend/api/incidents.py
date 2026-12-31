@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
-from database.models import ApprovalAuditLog, Incident, ResponseAction, User
+from database.models import ApprovalAuditLog, DetectionResult, Incident, ResponseAction, User
+from security.playbooks import get_response_playbook
 from security.policies import (
     INCIDENT_STATUS_OPEN,
     INCIDENT_STATUS_REJECTED,
@@ -389,6 +390,116 @@ def list_incidents(
     return {"count": len(items), "items": items}
 
 
+def _build_incident_timeline(inc: Incident, det: DetectionResult | None) -> list[dict[str, Any]]:
+    """Build a chronological lifecycle timeline from detection through simulated verification."""
+    events: list[dict[str, Any]] = []
+    if det is not None and det.created_at is not None:
+        events.append(
+            {
+                "stage": "detection",
+                "title": "Threat Detection",
+                "timestamp": det.created_at.isoformat(),
+                "status": "completed",
+                "detail": (
+                    f"Model '{det.model_name}' classified traffic as '{det.predicted_label}' "
+                    f"({det.attack_category}) with {det.confidence:.1%} confidence."
+                ),
+            }
+        )
+    if inc.investigation is not None and inc.investigation.created_at is not None:
+        events.append(
+            {
+                "stage": "investigation",
+                "title": "Threat Investigation",
+                "timestamp": inc.investigation.created_at.isoformat(),
+                "status": "completed",
+                "detail": inc.investigation.summary or "Separated observed, historical, and inferred evidence.",
+            }
+        )
+    if inc.risk_assessment is not None and inc.risk_assessment.created_at is not None:
+        events.append(
+            {
+                "stage": "risk_assessment",
+                "title": "Risk Assessment",
+                "timestamp": inc.risk_assessment.created_at.isoformat(),
+                "status": "completed",
+                "detail": (
+                    f"Assigned {inc.risk_assessment.risk_level} risk "
+                    f"({inc.risk_assessment.risk_score:.1f}/100)."
+                ),
+            }
+        )
+    for act in inc.response_actions:
+        if act.created_at is not None:
+            events.append(
+                {
+                    "stage": "recommendation",
+                    "title": f"Response Recommended ({act.action_type})",
+                    "timestamp": act.created_at.isoformat(),
+                    "status": act.approval_status,
+                    "detail": (act.details or {}).get("recommendation_rationale") or act.policy_reason,
+                }
+            )
+    for entry in inc.approval_audit_logs:
+        if entry.created_at is not None:
+            events.append(
+                {
+                    "stage": "approval_or_rejection",
+                    "title": f"Decision: {entry.decision}",
+                    "timestamp": entry.created_at.isoformat(),
+                    "status": entry.decision,
+                    "actor": f"{entry.actor_username} ({entry.actor_role})",
+                    "detail": entry.reason or entry.policy_reason,
+                }
+            )
+    for act in inc.response_actions:
+        details = act.details if isinstance(act.details, dict) else {}
+        if act.executed_at is not None:
+            events.append(
+                {
+                    "stage": "simulated_execution",
+                    "title": f"Simulated Execution ({act.action_type})",
+                    "timestamp": act.executed_at.isoformat(),
+                    "status": details.get("lifecycle_state") or act.execution_status,
+                    "detail": details.get("outcome_summary")
+                    or details.get("message")
+                    or "Executed strictly in simulation mode (no live firewall changes).",
+                }
+            )
+        ver = details.get("verification")
+        if isinstance(ver, dict) and ver.get("verified_at"):
+            events.append(
+                {
+                    "stage": "verification",
+                    "title": "Response Verification",
+                    "timestamp": ver["verified_at"],
+                    "status": ver.get("verification_outcome", "verified_simulation"),
+                    "detail": ver.get("verification_summary")
+                    or "Verified simulation-only state; host and network untouched.",
+                }
+            )
+    events.sort(key=lambda item: str(item.get("timestamp") or ""))
+    return events
+
+
+@router.get("/by-event/{event_id}")
+def get_incident_by_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Retrieve the latest persisted incident for a given network event ID, if one exists."""
+    inc = (
+        db.query(Incident)
+        .filter(Incident.event_id == event_id)
+        .order_by(Incident.id.desc())
+        .first()
+    )
+    if inc is None:
+        return {"found": False, "incident": None}
+    return {"found": True, "incident": get_incident_details(inc.id, db=db, _current_user=_current_user)}
+
+
 @router.get("/{incident_id}")
 def get_incident_details(
     incident_id: int,
@@ -401,6 +512,17 @@ def get_incident_details(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
 
     det = inc.event.detection_results[-1] if (inc.event and inc.event.detection_results) else None
+    risk_breakdown = inc.risk_assessment.score_breakdown if inc.risk_assessment else {}
+    playbook = get_response_playbook(
+        attack_category=(det.predicted_label if det else None) or inc.attack_category,
+        severity=inc.severity,
+        source_ip=inc.event.source_ip if inc.event else None,
+        ml_confidence=det.confidence if det else None,
+        is_malicious=det.is_malicious if det else True,
+        low_feature_coverage=bool((risk_breakdown or {}).get("low_feature_coverage", False)),
+        ml_ids_conflict=bool((risk_breakdown or {}).get("ml_ids_conflict", False)),
+    )
+    timeline = _build_incident_timeline(inc, det)
     return {
         "id": inc.id,
         "incident_uid": inc.incident_uid,
@@ -411,6 +533,8 @@ def get_incident_details(
         "is_actual_containment": False,
         "summary": inc.summary,
         "created_at": inc.created_at.isoformat(),
+        "playbook": playbook,
+        "timeline": timeline,
         "event": {
             "id": inc.event.id,
             "source_type": inc.event.source_type,
@@ -444,6 +568,21 @@ def get_incident_details(
         else None,
         "report_json": inc.report_json,
         "evidence_assessment": {
+            "evidence_status": (
+                (inc.response_actions[0].details or {}).get("evidence_status")
+                if inc.response_actions and isinstance(inc.response_actions[0].details, dict)
+                else None
+            )
+            or (
+                "insufficient_or_conflicting"
+                if (inc.risk_assessment and (inc.risk_assessment.score_breakdown or {}).get("ml_ids_conflict"))
+                else "sufficient"
+            ),
+            "uncertainty_reason": (
+                (inc.response_actions[0].details or {}).get("uncertainty_reason")
+                if inc.response_actions and isinstance(inc.response_actions[0].details, dict)
+                else None
+            ),
             "ml_evidence": (inc.report_json or {}).get("ml_evidence"),
             "ids_evidence": (inc.report_json or {}).get("ids_evidence")
             or ((inc.risk_assessment.score_breakdown or {}).get("ids_evidence") if inc.risk_assessment else None),

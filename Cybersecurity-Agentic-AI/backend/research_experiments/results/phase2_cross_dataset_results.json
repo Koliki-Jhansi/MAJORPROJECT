@@ -1,0 +1,102 @@
+{
+  "elapsed_s": 62.11,
+  "active_model_sha256_before": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "active_model_sha256_after": "80249007AD4D7AB6A78584CE3E5E615A7DA2DB9B39E761C3F7F7226779BAB8DE",
+  "external_datasets_audit": {
+    "CICIDS2017": {
+      "available": true,
+      "features": 77,
+      "classes": 15
+    },
+    "UNSW-NB15": {
+      "available": false,
+      "executed": false,
+      "reason": "Dataset CSVs not present locally; no automatic download performed."
+    },
+    "TON_IoT": {
+      "available": false,
+      "executed": false,
+      "reason": "Dataset CSVs not present locally; no automatic download performed."
+    }
+  },
+  "cicids2017_cross_day_binary_transfer_matrix": {
+    "Wednesday_DoS": {
+      "Wednesday_DoS": {
+        "accuracy": 0.999133,
+        "macro_f1": 0.999065,
+        "weighted_f1": 0.999134,
+        "attack_recall": 0.999817,
+        "benign_fpr": 0.00126,
+        "test_rows": 15000
+      },
+      "Thursday_Web_Infil": {
+        "accuracy": 0.9942,
+        "macro_f1": 0.584259,
+        "weighted_f1": 0.992411,
+        "attack_recall": 0.105882,
+        "benign_fpr": 0.000738,
+        "test_rows": 15000
+      },
+      "Friday_Bot_Port_DDoS": {
+        "accuracy": 0.706467,
+        "macro_f1": 0.623513,
+        "weighted_f1": 0.655017,
+        "attack_recall": 0.288496,
+        "benign_fpr": 0.002037,
+        "test_rows": 15000
+      }
+    },
+    "Thursday_Web_Infil": {
+      "Wednesday_DoS": {
+        "accuracy": 0.637333,
+        "macro_f1": 0.394946,
+        "weighted_f1": 0.498447,
+        "attack_recall": 0.00603,
+        "benign_fpr": 0.0,
+        "test_rows": 15000
+      },
+      "Thursday_Web_Infil": {
+        "accuracy": 0.999533,
+        "macro_f1": 0.97841,
+        "weighted_f1": 0.999523,
+        "attack_recall": 0.917647,
+        "benign_fpr": 0.0,
+        "test_rows": 15000
+      },
+      "Friday_Bot_Port_DDoS": {
+        "accuracy": 0.589267,
+        "macro_f1": 0.371837,
+        "weighted_f1": 0.437719,
+        "attack_recall": 0.001136,
+        "benign_fpr": 0.000566,
+        "test_rows": 15000
+      }
+    },
+    "Friday_Bot_Port_DDoS": {
+      "Wednesday_DoS": {
+        "accuracy": 0.6356,
+        "macro_f1": 0.390336,
+        "weighted_f1": 0.494845,
+        "attack_recall": 0.001827,
+        "benign_fpr": 0.000315,
+        "test_rows": 15000
+      },
+      "Thursday_Web_Infil": {
+        "accuracy": 0.879933,
+        "macro_f1": 0.474614,
+        "weighted_f1": 0.930848,
+        "attack_recall": 0.141176,
+        "benign_fpr": 0.115857,
+        "test_rows": 15000
+      },
+      "Friday_Bot_Port_DDoS": {
+        "accuracy": 0.999067,
+        "macro_f1": 0.999036,
+        "weighted_f1": 0.999067,
+        "attack_recall": 0.998702,
+        "benign_fpr": 0.000679,
+        "test_rows": 15000
+      }
+    }
+  }
+}
